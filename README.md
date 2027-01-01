@@ -13,7 +13,31 @@ A self-contained, real-life gamification framework that turns everyday goals int
 - **Focus Arena**: Built-in deep work timer (`15m`, `25m`, `45m`, `5m Rest`) that awards XP, Gold, and pillar stats.
 - **Rewards Tavern & Achievements**: Redeem Gold for custom real-life rewards or a **2× XP Elixir**, and unlock 8 progression badges.
 - **Persistence & Portability**: Auto-saves to `localStorage` with JSON backup export/import.
+- **Google / Gmail Cloud Sync (Firebase)**: Sign in with Google/Gmail from the **Profile** tab for real-time Firestore cross-device sync across phone, laptop, and tablet.
 
 ## Quick Start
 
 Open `index.html` in any modern web browser—no build step or server required.
+
+## Enable Google / Gmail Cross-Device Sync (Free Firebase Setup)
+
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a free project.
+2. Enable **Authentication → Sign-in method → Google**.
+   - Under **Authentication → Settings → Authorized domains**, add `vbmplayz.github.io` (or your custom domain).
+3. Create a **Cloud Firestore** database (Production mode) and set these Security Rules so each user can only read/write their own save:
+
+   ```javascript
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   ```
+
+4. Register a **Web App** in **Project Settings → Your apps** and copy the `firebaseConfig` object.
+5. Either:
+   - Paste it into **firebase-config.js** (`window.LIFEQUEST_FIREBASE_CONFIG = { ... }`) and push to GitHub so **all visitors** get one-click Google sync automatically, **or**
+   - Paste it right inside the app under **Profile → ⚙️ Firebase Setup** for your browser.
