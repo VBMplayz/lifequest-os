@@ -217,6 +217,7 @@
       <!-- Navigation Tabs -->
       <nav class="flex items-center gap-1 mt-2.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5" aria-label="Main navigation">
         <button data-tab="command" class="tab-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⚔️ Command</button>
+        <button data-tab="plan" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🧭 My Plan</button>
         <button data-tab="campaign" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🏰 Levels <span id="navStageBadge" class="ml-1 opacity-80 font-mono">1/25</span></button>
         <button data-tab="quests" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">📜 Quests <span id="navQuestCount" class="ml-1 opacity-80 font-mono">0</span></button>
         <button data-tab="tips" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">💡 Tips Vault</button>
@@ -367,6 +368,119 @@
           <div class="text-xs text-[var(--muted-foreground)]">Track GPA, credits & deadlines</div>
         </button>
       </div>
+    </section>
+
+    <!-- ==================== TAB 1A: PERSONALIZED BLUEPRINT & AGE GATE ==================== -->
+    <section id="tab-plan" class="tab-panel hidden space-y-4 pop-in">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Personalized Blueprint</p>
+            <h1 class="text-lg sm:text-xl font-bold mt-0.5">Tell LifeQuest About You</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Used strictly on your device (or private Gmail cloud save) to build your custom study, fitness, college &amp; skill plan. <strong>Job-hunting features require age 18+.</strong></p>
+          </div>
+          <span id="planAgeGateBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full card-subtle shrink-0">🛡️ Teen-Safe Mode (Set Age)</span>
+        </div>
+
+        <form id="personalPlanForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Country / Region</span>
+              <select id="ppCountry" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="India">🇮🇳 India</option>
+                <option value="United States">🇺🇸 United States</option>
+                <option value="United Kingdom">🇬🇧 United Kingdom</option>
+                <option value="Canada">🇨🇦 Canada</option>
+                <option value="Australia">🇦🇺 Australia</option>
+                <option value="Germany">🇩🇪 Germany</option>
+                <option value="Singapore">🇸🇬 Singapore</option>
+                <option value="Other">🌍 Other</option>
+              </select>
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Age (Job tools unlock at 18+)</span>
+              <input id="ppAge" type="number" min="10" max="85" placeholder="e.g., 16 or 21" class="w-full px-3 py-2 rounded-lg text-xs font-mono card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Grade / Current Stage</span>
+              <select id="ppGrade" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="Middle School (6–8)">Middle School (6–8)</option>
+                <option value="High School (9–10)">High School (9–10)</option>
+                <option value="High School (11–12)">High School (11–12)</option>
+                <option value="College / Undergrad">College / Undergrad</option>
+                <option value="Postgraduate">Postgraduate</option>
+                <option value="Working / Gap Year">Working / Gap Year</option>
+              </select>
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Primary Ambition</span>
+              <select id="ppAmbition" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="Software / AI">Software / AI / Tech</option>
+                <option value="Doctor / Medicine">Doctor / Medicine / Bio</option>
+                <option value="Business / Finance">Business / Finance / Startup</option>
+                <option value="Design / Creator">Design / Media / Creator</option>
+                <option value="Research / Science">Research / Science</option>
+                <option value="Civil Services / Law">Civil Services / Law</option>
+                <option value="Athlete / Fitness">Athlete / Sports / Fitness</option>
+                <option value="Undecided Explorer">Still Exploring</option>
+              </select>
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Current Rank / Standing</span>
+              <select id="ppRank" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="Top 5%">Top 5% (Maintain &amp; Push)</option>
+                <option value="Top 20%">Top 20% (Level Up to Top)</option>
+                <option value="Building Momentum">Average / Building Momentum</option>
+                <option value="Comeback Mode">Struggling / Comeback Mode</option>
+                <option value="Unranked">Not Ranked / Self-Paced</option>
+              </select>
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Activity Level</span>
+              <select id="ppActivity" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="Sedentary">Sedentary (Mostly desk)</option>
+                <option value="Light">Light (1–2 workouts/wk)</option>
+                <option value="Moderate">Moderate (3–4 workouts/wk)</option>
+                <option value="Active">Active (5+ workouts/wk)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+            <p class="text-xs font-semibold text-[var(--muted-foreground)]">Health &amp; Recovery Baseline (Optional — kept private)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="block text-xs font-medium space-y-1">
+                <span class="text-[var(--muted-foreground)]">Height (cm)</span>
+                <input id="ppHeight" type="number" min="100" max="240" placeholder="170" class="w-full px-3 py-2 rounded-lg text-xs font-mono card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+              </label>
+              <label class="block text-xs font-medium space-y-1">
+                <span class="text-[var(--muted-foreground)]">Weight (kg)</span>
+                <input id="ppWeight" type="number" min="25" max="250" placeholder="62" class="w-full px-3 py-2 rounded-lg text-xs font-mono card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+              </label>
+              <label class="block text-xs font-medium space-y-1">
+                <span class="text-[var(--muted-foreground)]">Sleep Goal (hrs)</span>
+                <input id="ppSleep" type="number" min="5" max="11" step="0.5" placeholder="8" class="w-full px-3 py-2 rounded-lg text-xs font-mono card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+              </label>
+              <label class="block text-xs font-medium space-y-1">
+                <span class="text-[var(--muted-foreground)]">Water Goal (L/day)</span>
+                <input id="ppWater" type="number" min="1" max="6" step="0.5" placeholder="2.5" class="w-full px-3 py-2 rounded-lg text-xs font-mono card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+              </label>
+            </div>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Health Notes / Limitations (optional — e.g., knee pain, asthma, none)</span>
+              <input id="ppHealthNotes" type="text" placeholder="Any injury, allergy, or condition to pace workouts safely..." class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold transition">✨ Save &amp; Generate My Plan (+30 XP)</button>
+            <button id="loadPlanQuestsBtn" type="button" class="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold transition">⚔️ Add Plan Quests to Board</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Generated Blueprint Output -->
+      <div id="planBlueprintOutput" class="space-y-4"></div>
     </section>
 
     <!-- ==================== TAB 1B: 25-LEVEL BOSS CAMPAIGN ==================== -->
@@ -1016,6 +1130,19 @@
       return {
         playerName: 'Explorer',
         playerClass: 'Scholar Adventurer',
+        userProfile: {
+          country: 'India',
+          age: null,
+          grade: 'High School (11–12)',
+          ambition: 'Software / AI',
+          rank: 'Building Momentum',
+          activity: 'Light',
+          heightCm: '',
+          weightKg: '',
+          sleepHrs: 8,
+          waterL: 2.5,
+          healthNotes: ''
+        },
         level: 1,
         xp: 0,
         gold: 60,
@@ -1103,6 +1230,7 @@
           ...base,
           ...parsed,
           pillars: { ...base.pillars, ...(parsed.pillars || {}) },
+          userProfile: { ...base.userProfile, ...(parsed.userProfile || {}) },
           boss: { ...base.boss, ...(parsed.boss || {}) },
           stats: { ...base.stats, ...(parsed.stats || {}) },
           college: { ...base.college, ...(parsed.college || {}) },
@@ -1572,10 +1700,168 @@
       }
     }
 
+    const TEEN_SKILLS_TIPS = [
+      { id: 'ts1', pillar: 'jobs', title: 'Build Mini Projects for Fun', impact: 'Teen Safe • Skill', body: 'Start with small projects you actually enjoy—a tiny game, quiz app, science blog, or poster series. Shipping small things beats watching 100 tutorials.', why: 'Real creation builds problem-solving confidence years ahead of peers.', questTitle: 'Spend 25m building a small creative project' },
+      { id: 'ts2', pillar: 'jobs', title: 'Join Olympiads & Hackathons', impact: 'Teen Safe • Growth', body: 'Enter school science fairs, coding contests, debate clubs, or math Olympiads. Winning is a bonus—showing up teaches you how to think under pressure.', why: 'Competitions spark curiosity and look great on future college apps.', questTitle: 'Explore 1 student contest or Olympiad' },
+      { id: 'ts3', pillar: 'jobs', title: 'Practice Speaking Clearly', impact: 'Teen Safe • Life Skill', body: 'Summarize a book chapter, movie plot, or science topic aloud in 60 seconds without saying "um." Clear communication is a lifelong superpower.', why: 'Helps in presentations, viva exams, teamwork, and leadership.', questTitle: 'Practice a 60-second explanation aloud' },
+      { id: 'ts4', pillar: 'jobs', title: 'Explore 3 Careers Before Choosing', impact: 'Teen Safe • Discovery', body: 'Watch day-in-the-life videos or read interviews from 3 fields you’re curious about. Write down what excites you and what subjects connect to it.', why: 'Prevents rushing into a major based purely on hype.', questTitle: 'Research 1 interesting field & note 3 skills' }
+    ];
+
+    const COUNTRY_TRACKS = {
+      'India':          'Track key pathways early: Boards (10th/12th) + entrance exams matching your ambition (e.g., JEE/BITSAT for Tech, NEET for Medicine, CUET/CLAT/IPM for Humanities/Law/Biz, or GATE/CAT post-grad). Use NCERT fundamentals + timed PYQs.',
+      'United States':  'Balance GPA rigor (AP/Honors/Dual Enrollment) with 2–3 deep extracurriculars, SAT/ACT prep if applying to test-required schools, and early scholarship/FAFSA planning.',
+      'United Kingdom': 'Focus deeply on GCSE/A-Level predicted grades for your chosen degree subject, build super-curricular reading/projects, and start UCAS personal statement drafts early.',
+      'Canada':         'Keep Grade 11–12 core averages strong, document volunteer/community hours and club leadership, and compare provincial university co-op programs.',
+      'Australia':      'Prioritize ATAR core subjects with strong scaling alignment, build a portfolio or practical project log, and check university early-offer schemes.',
+      'Germany':        'Maintain strong math/science/language grades, check Studienkolleg/Abitur requirements, and build German (B2/C1) fluency early for tuition-free public universities.',
+      'Singapore':      'Balance O/A-Level or IB rigor with CCA leadership, competitions, and early exploration of NUS/NTU/SMU aptitude-based admission paths.',
+      'Other':          'Focus on strong core grades, language proficiency, 1–2 deep extracurricular projects, and early research on national entrance exams & scholarships.'
+    };
+
+    const AMBITION_TRACKS = {
+      'Software / AI':      { focus: 'Logic, coding fundamentals, math, and shipping small live projects', teenQuest: 'Solve 2 logic/coding puzzles or build 1 tiny feature', adultQuest: 'Complete 2 DSA problems & push 1 portfolio commit' },
+      'Doctor / Medicine':  { focus: 'Biology, chemistry, spaced repetition diagrams, and stamina/sleep care', teenQuest: 'Review 1 biology diagram with active recall', adultQuest: 'Complete 1 timed bio/chem recall block & review errors' },
+      'Business / Finance': { focus: 'Quantitative math, reading case studies, communication, and budgeting', teenQuest: 'Summarize 1 real-world business story in 5 lines', adultQuest: 'Analyze 1 market/case study & update skill notes' },
+      'Design / Creator':   { focus: 'Visual craft, storytelling, daily sketching/editing, and audience feedback', teenQuest: 'Create 1 quick sketch, layout, or edit draft', adultQuest: 'Ship 1 portfolio piece & gather peer feedback' },
+      'Research / Science': { focus: 'Deep curiosity, lab notes, scientific reading, and clear writing', teenQuest: 'Read 1 science article & write 3 questions it raises', adultQuest: 'Read 1 paper abstract/method & summarize key takeaway' },
+      'Civil Services / Law': { focus: 'Current affairs, structured essays, memory recall, and debate', teenQuest: 'Read 1 news editorial & write a 3-sentence summary', adultQuest: 'Practice 1 timed essay outline or mock reasoning set' },
+      'Athlete / Fitness':  { focus: 'Progressive training, mobility, nutrition, hydration, and 8–9h sleep', teenQuest: 'Complete mobility + bodyweight form practice', adultQuest: 'Log progressive overload session & recovery metrics' },
+      'Undecided Explorer': { focus: 'Try 1 new micro-skill each week until something clicks strongly', teenQuest: 'Test 1 new mini-topic (code, art, science, writing)', adultQuest: 'Explore 1 skill track & journal what energized you' }
+    };
+
+    function isAdult18() {
+      const a = Number(state.userProfile && state.userProfile.age);
+      return Number.isFinite(a) && a >= 18;
+    }
+
+    function buildPersonalizedPlan() {
+      const up = state.userProfile || defaultState().userProfile;
+      const adult = isAdult18();
+      const countryNote = COUNTRY_TRACKS[up.country] || COUNTRY_TRACKS['Other'];
+      const amb = AMBITION_TRACKS[up.ambition] || AMBITION_TRACKS['Undecided Explorer'];
+
+      const studyIntensity = up.rank === 'Comeback Mode' ? '2 focused blocks/day (rebuild fundamentals first, zero panic)'
+        : up.rank === 'Top 5%' ? '2 deep blocks/day + timed tough problems & teaching others'
+        : up.rank === 'Top 20%' ? '2 active-recall blocks/day + weekly past-paper review'
+        : '1–2 steady active-recall blocks/day (consistency over cramming)';
+
+      const workoutPlan = up.activity === 'Sedentary'
+        ? 'Start gently: 15m brisk walk + 10m bodyweight basics, 3 days/week.'
+        : up.activity === 'Light'
+        ? 'Level up: 20–25m strength/bodyweight circuit 3 days/week + daily posture reset.'
+        : up.activity === 'Moderate'
+        ? 'Solid base: 3–4 structured workouts + 20m mobility/Zone 2 cardio weekly.'
+        : 'Performance mode: 4–5 balanced sessions with 1–2 intentional recovery days.';
+
+      const healthNote = up.healthNotes
+        ? `Respect health note ("${up.healthNotes}") — modify high-impact moves and consult a doctor/parent when unsure.`
+        : 'Stop immediately if you feel sharp pain; prioritize form, hydration, and rest.';
+
+      let bmiText = '';
+      const h = Number(up.heightCm), w = Number(up.weightKg);
+      if (adult && h >= 100 && w >= 25) {
+        const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+        bmiText = `Adult BMI reference: ${bmi} (informational only — habits & energy matter most).`;
+      } else if (!adult && h >= 100 && w >= 25) {
+        bmiText = 'Teen health note: Bodies are still growing — skip restrictive dieting and focus on sleep, movement, water, and balanced meals.';
+      }
+
+      const sleepGoal = Number(up.sleepHrs) || 8;
+      const waterGoal = Number(up.waterL) || 2.5;
+
+      const quests = [
+        { title: workoutPlan.split(':')[0].trim() + ': 20m movement session', pillar: 'exercise', diff: 'common', type: 'Daily', note: `${healthNote.slice(0, 80)}` },
+        { title: `${up.grade} Study Block (${up.rank})`, pillar: 'academics', diff: 'rare', type: 'Daily', note: studyIntensity },
+        { title: adult ? amb.adultQuest : amb.teenQuest, pillar: 'jobs', diff: 'rare', type: 'Side Quest', note: adult ? `Career track: ${up.ambition}` : `Teen-safe skill track: ${up.ambition}` },
+        { title: `${up.country} Pathway Checkpoint`, pillar: 'college', diff: 'common', type: 'Milestone', note: `Review next milestone for ${up.grade} (${up.ambition})` }
+      ];
+
+      return { up, adult, countryNote, amb, studyIntensity, workoutPlan, healthNote, bmiText, sleepGoal, waterGoal, quests };
+    }
+
+    function renderPlan() {
+      const up = state.userProfile || defaultState().userProfile;
+      document.getElementById('ppCountry').value = up.country || 'India';
+      document.getElementById('ppAge').value = up.age != null ? up.age : '';
+      document.getElementById('ppGrade').value = up.grade || 'High School (11–12)';
+      document.getElementById('ppAmbition').value = up.ambition || 'Software / AI';
+      document.getElementById('ppRank').value = up.rank || 'Building Momentum';
+      document.getElementById('ppActivity').value = up.activity || 'Light';
+      document.getElementById('ppHeight').value = up.heightCm || '';
+      document.getElementById('ppWeight').value = up.weightKg || '';
+      document.getElementById('ppSleep').value = up.sleepHrs || 8;
+      document.getElementById('ppWater').value = up.waterL || 2.5;
+      document.getElementById('ppHealthNotes').value = up.healthNotes || '';
+
+      const adult = isAdult18();
+      const gateBadge = document.getElementById('planAgeGateBadge');
+      if (adult) {
+        gateBadge.textContent = `💼 Adult Mode (${up.age} yrs) • Jobs Unlocked`;
+        gateBadge.style.color = 'var(--success)';
+      } else if (up.age != null) {
+        gateBadge.textContent = `🛡️ Teen Mode (${up.age} yrs) • Jobs Locked Until 18+`;
+        gateBadge.style.color = 'var(--chart-1)';
+      } else {
+        gateBadge.textContent = '🛡️ Teen-Safe Mode • Enter Age to Personalize';
+        gateBadge.style.color = 'var(--warning)';
+      }
+
+      const plan = buildPersonalizedPlan();
+      document.getElementById('planBlueprintOutput').innerHTML = `
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">Your Tailored Weekly Blueprint</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(plan.up.country)} • ${escapeHtml(plan.up.grade)} • Ambition: ${escapeHtml(plan.up.ambition)} • Standing: ${escapeHtml(plan.up.rank)}</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full card-subtle">${plan.adult ? '💼 Career Track Active' : '🛡️ Future Skills Track (18+ Gate)'}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="card-subtle rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold" style="color: var(--chart-1);">🏋️ Exercise &amp; Health Plan</div>
+              <p class="text-xs sm:text-sm">${escapeHtml(plan.workoutPlan)}</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Targets: <strong>${plan.sleepGoal}h sleep</strong> · <strong>${plan.waterGoal}L water/day</strong>. ${escapeHtml(plan.healthNote)}</p>
+              ${plan.bmiText ? `<p class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(plan.bmiText)}</p>` : ''}
+            </div>
+
+            <div class="card-subtle rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold" style="color: var(--chart-2);">📚 Academic &amp; Rank Strategy</div>
+              <p class="text-xs sm:text-sm">${escapeHtml(plan.studyIntensity)}</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Ambition focus: ${escapeHtml(plan.amb.focus)}.</p>
+            </div>
+
+            <div class="card-subtle rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold" style="color: var(--chart-3);">${plan.adult ? '💼 Career & Job Prep (18+ Unlocked)' : '🌱 Future Skills Track (Teen Mode — Jobs Locked)'}</div>
+              <p class="text-xs sm:text-sm">${plan.adult
+                ? `Focus on measurable portfolio work, XYZ resume bullets, and consistent weekly applications aligned to ${escapeHtml(plan.up.ambition)}.`
+                : `Since you are under 18 (or age not set), adult job-hunting tools are locked. Focus on building fun projects, contests, and communication skills for ${escapeHtml(plan.up.ambition)}!`}</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Next action: <strong>${escapeHtml(plan.adult ? plan.amb.adultQuest : plan.amb.teenQuest)}</strong></p>
+            </div>
+
+            <div class="card-subtle rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold" style="color: var(--chart-4);">🎓 ${escapeHtml(plan.up.country)} College &amp; Exam Pathway</div>
+              <p class="text-xs sm:text-sm">${escapeHtml(plan.countryNote)}</p>
+            </div>
+          </div>
+        </div>`;
+    }
+
     function renderTips() {
+      const adult = isAdult18();
       document.getElementById('savedTipsCount').textContent = state.savedTips.length;
       const q = (document.getElementById('tipSearch').value || '').toLowerCase();
-      const filtered = TIPS_DB.filter(t => {
+
+      // Update Jobs filter button label cleanly for Teen Mode
+      const jobFilterBtn = document.querySelector('.tip-filter-btn[data-tip-filter="jobs"]');
+      if (jobFilterBtn) jobFilterBtn.textContent = adult ? '💼 Jobs & Career' : '🌱 Future Skills (18+ Gate)';
+
+      // Strictly swap adult job-hunting tips for safe teen skill tips when under 18
+      const sourceTips = adult
+        ? TIPS_DB
+        : [...TIPS_DB.filter(t => t.pillar !== 'jobs'), ...TEEN_SKILLS_TIPS];
+
+      const filtered = sourceTips.filter(t => {
         if (showOnlySavedTips && !state.savedTips.includes(t.id)) return false;
         if (tipFilter !== 'all' && t.pillar !== tipFilter) return false;
         if (q && !(t.title + ' ' + t.body + ' ' + t.why + ' ' + t.impact).toLowerCase().includes(q)) return false;
@@ -1583,19 +1869,28 @@
       });
 
       const grid = document.getElementById('tipsGrid');
+      const ageBanner = (!adult && (tipFilter === 'jobs' || tipFilter === 'all'))
+        ? `<div class="col-span-full card-subtle rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2" style="border-color: color-mix(in srgb, var(--chart-1) 40%, var(--border));">
+             <span>🛡️ <strong>Teen-Safe Mode Active:</strong> Adult job-hunting tips unlock at <strong>age 18+</strong>. Showing safe <strong>Future Skills &amp; Portfolio</strong> tips instead.</span>
+             <button type="button" class="go-tab-btn btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold" data-target="plan">Set Age in My Plan →</button>
+           </div>`
+        : '';
+
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-[var(--muted-foreground)]">No tips found for that filter.</div>`;
+        grid.innerHTML = ageBanner + `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-[var(--muted-foreground)]">No tips found for that filter.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(t => {
+      grid.innerHTML = ageBanner + filtered.map(t => {
         const p = PILLARS[t.pillar];
         const saved = state.savedTips.includes(t.id);
+        const pillarLabel = (!adult && t.pillar === 'jobs') ? 'Future Skills' : p.label;
+        const pillarIcon = (!adult && t.pillar === 'jobs') ? '🌱' : p.icon;
         return `
           <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-xs px-2 py-0.5 rounded-full border font-medium ${p.cls}">${p.icon} ${p.label}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full border font-medium ${p.cls}">${pillarIcon} ${pillarLabel}</span>
                 <span class="text-xs px-2 py-0.5 rounded-full card-subtle text-[var(--muted-foreground)] font-medium">${escapeHtml(t.impact)}</span>
               </div>
               <h3 class="text-sm sm:text-base font-bold">${escapeHtml(t.title)}</h3>
@@ -1860,6 +2155,7 @@
     function renderAll() {
       renderHeader();
       if (currentTab === 'command') renderCommand();
+      else if (currentTab === 'plan') renderPlan();
       else if (currentTab === 'campaign') renderCampaign();
       else if (currentTab === 'quests') renderQuests();
       else if (currentTab === 'tips') renderTips();
@@ -1959,7 +2255,7 @@
 
       const questTipBtn = e.target.closest('[data-tip-quest]');
       if (questTipBtn) {
-        const tip = TIPS_DB.find(t => t.id === questTipBtn.dataset.tipQuest);
+        const tip = [...TIPS_DB, ...TEEN_SKILLS_TIPS].find(t => t.id === questTipBtn.dataset.tipQuest);
         if (tip) createQuest({ title: tip.questTitle, pillar: tip.pillar, diff: 'rare', type: 'Side Quest', note: tip.title });
         return;
       }
@@ -2043,6 +2339,35 @@
       saveState();
       showToast(`Challenging Stage ${b.stage}: ${b.name}!`, '--error');
       renderAll();
+    });
+
+    // Personal Plan & Age 18+ Gate form
+    document.getElementById('personalPlanForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rawAge = document.getElementById('ppAge').value.trim();
+      const parsedAge = rawAge === '' ? null : Math.max(10, Math.min(85, Number(rawAge)));
+      state.userProfile = {
+        country: document.getElementById('ppCountry').value,
+        age: parsedAge,
+        grade: document.getElementById('ppGrade').value,
+        ambition: document.getElementById('ppAmbition').value,
+        rank: document.getElementById('ppRank').value,
+        activity: document.getElementById('ppActivity').value,
+        heightCm: document.getElementById('ppHeight').value.trim(),
+        weightKg: document.getElementById('ppWeight').value.trim(),
+        sleepHrs: Number(document.getElementById('ppSleep').value) || 8,
+        waterL: Number(document.getElementById('ppWater').value) || 2.5,
+        healthNotes: document.getElementById('ppHealthNotes').value.trim()
+      };
+      const modeLabel = isAdult18() ? 'Adult Mode (Jobs unlocked)' : 'Teen-Safe Mode (Jobs locked until 18+)';
+      grantRewards({ xp: 30, gold: 15, pillar: 'college', statGain: 4, bossDmg: 30, reason: `Updated Blueprint (${state.userProfile.country}, ${modeLabel})` });
+      renderPlan();
+    });
+
+    document.getElementById('loadPlanQuestsBtn').addEventListener('click', () => {
+      const plan = buildPersonalizedPlan();
+      plan.quests.forEach(q => createQuest(q));
+      showToast('Added 4 tailored quests to your board!', '--success');
     });
 
     // Oracle controls
