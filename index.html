@@ -212,6 +212,7 @@
       <!-- Navigation Tabs -->
       <nav class="flex items-center gap-1 mt-2.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5" aria-label="Main navigation">
         <button data-tab="command" class="tab-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⚔️ Command</button>
+        <button data-tab="campaign" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🏰 Levels <span id="navStageBadge" class="ml-1 opacity-80 font-mono">1/25</span></button>
         <button data-tab="quests" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">📜 Quests <span id="navQuestCount" class="ml-1 opacity-80 font-mono">0</span></button>
         <button data-tab="tips" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">💡 Tips Vault</button>
         <button data-tab="college" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎓 College Hub</button>
@@ -279,29 +280,31 @@
           <!-- Weekly Boss Card -->
           <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--error);">Weekly Boss Battle</p>
-                <h2 id="bossName" class="text-lg font-bold mt-0.5">The Procrastination Hydra</h2>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p id="bossStageLabel" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--error);">Stage 1 / 25 • Novice Woods</p>
+                  <span id="bossWeaknessChip" class="text-xs px-1.5 py-0.5 rounded-full font-semibold border pillar-academics">1.5× INT</span>
+                </div>
+                <h2 id="bossName" class="text-lg font-bold mt-0.5 truncate">The Procrastination Hydra</h2>
               </div>
-              <select id="bossSelect" class="text-xs rounded-lg px-2 py-1 card-subtle bg-[var(--card)] text-[var(--foreground)] focus:outline-none">
-                <option value="hydra">Procrastination Hydra</option>
-                <option value="exam">Exam Week Titan</option>
-                <option value="career">Application Leviathan</option>
-                <option value="burnout">Burnout Golem</option>
-              </select>
+              <select id="bossSelect" class="text-xs rounded-lg px-2 py-1 card-subtle bg-[var(--card)] text-[var(--foreground)] focus:outline-none max-w-[140px]"></select>
             </div>
             <div class="flex items-center gap-3">
               <div id="bossEmblem" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 border" style="background: color-mix(in srgb, var(--error) 12%, transparent); border-color: color-mix(in srgb, var(--error) 30%, transparent);">🐉</div>
               <div class="flex-1 min-w-0">
                 <div class="flex justify-between text-xs font-semibold mb-1">
                   <span>Boss HP</span>
-                  <span id="bossHpText" class="font-mono tabular-nums">500 / 500</span>
+                  <span id="bossHpText" class="font-mono tabular-nums">250 / 250</span>
                 </div>
                 <div class="w-full h-3 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--error) 15%, transparent);">
                   <div id="bossHpBar" class="h-full bar-fill rounded-full" style="width: 100%; background: var(--error);"></div>
                 </div>
                 <p id="bossDesc" class="text-xs text-[var(--muted-foreground)] mt-1.5">Complete quests to deal damage equal to their XP reward!</p>
               </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+              <span id="bossRewardPreview" class="text-xs font-mono text-[var(--muted-foreground)]">Chest: +120 XP · +90g</span>
+              <button type="button" class="go-tab-btn btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold" data-target="campaign">All 25 Levels →</button>
             </div>
           </div>
 
@@ -358,6 +361,43 @@
           <div class="text-xs text-[var(--muted-foreground)]">Track GPA, credits & deadlines</div>
         </button>
       </div>
+    </section>
+
+    <!-- ==================== TAB 1B: 25-LEVEL BOSS CAMPAIGN ==================== -->
+    <section id="tab-campaign" class="tab-panel hidden space-y-4 pop-in">
+      <!-- Campaign Header & Overall Progress -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--error);">Boss Gauntlet Campaign</p>
+            <h1 class="text-lg sm:text-xl font-bold mt-0.5">25 Real-Life Levels • 5 Realms</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Defeat each boss to unlock the next level! Quests matching a boss's weakness deal <strong class="text-[var(--foreground)]">1.5× critical damage</strong>.</p>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl card-subtle text-center shrink-0">
+            <div class="text-xs text-[var(--muted-foreground)]">Campaign Cleared</div>
+            <div id="campProgressText" class="text-base font-bold font-mono tabular-nums">0 / 25</div>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--error) 14%, transparent);">
+          <div id="campProgressBar" class="h-full bar-fill rounded-full" style="width: 0%; background: var(--error);"></div>
+        </div>
+
+        <!-- Realm Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-1">
+          <button data-realm-filter="all" class="realm-filter-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">All Realms (25)</button>
+          <button data-realm-filter="1" class="realm-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🌲 Novice Woods (1–5)</button>
+          <button data-realm-filter="2" class="realm-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">⛰️ Iron Peaks (6–10)</button>
+          <button data-realm-filter="3" class="realm-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🏛️ Scholar's Citadel (11–15)</button>
+          <button data-realm-filter="4" class="realm-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🗼 Career Spire (16–20)</button>
+          <button data-realm-filter="5" class="realm-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🌌 Cosmic Nexus (21–25)</button>
+        </div>
+      </div>
+
+      <!-- Active Boss Spotlight -->
+      <div id="campActiveSpotlight" class="card-surface rounded-2xl p-4 sm:p-5"></div>
+
+      <!-- Realm & Level Cards Grid -->
+      <div id="campLevelsContainer" class="space-y-5"></div>
     </section>
 
     <!-- ==================== TAB 2: QUEST BOARD ==================== -->
@@ -711,12 +751,64 @@
       boss:   { label: 'Boss',   xp: 250, gold: 180, statGain: 28, cls: 'diff-boss' }
     };
 
-    const BOSSES = {
-      hydra:   { name: 'The Procrastination Hydra', icon: '🐉', maxHp: 500, rewardXp: 150, rewardGold: 120, desc: 'Defeat delays by completing quests—each quest deals damage equal to its XP.' },
-      exam:    { name: 'Exam Week Titan',           icon: '🗿', maxHp: 650, rewardXp: 200, rewardGold: 160, desc: 'Break down study chapters into quests to chip away at this giant.' },
-      career:  { name: 'Application Leviathan',     icon: '🐙', maxHp: 600, rewardXp: 190, rewardGold: 150, desc: 'Every resume edit, DSA problem, and outreach message strikes hard.' },
-      burnout: { name: 'Burnout Golem',             icon: '🔥', maxHp: 450, rewardXp: 140, rewardGold: 110, desc: 'Beat it with balanced habits: workouts, rest, and steady progress.' }
+    const REALMS = {
+      1: { name: 'Novice Woods',      icon: '🌲', desc: 'Overcome everyday friction, procrastination, and starter traps.' },
+      2: { name: 'Iron Peaks',        icon: '⛰️', desc: 'Forge unstoppable fitness, recovery, sleep, and money habits.' },
+      3: { name: "Scholar's Citadel", icon: '🏛️', desc: 'Master deep focus, active recall, deadlines, and exams.' },
+      4: { name: 'Career Spire',      icon: '🗼', desc: 'Conquer resumes, networking, interviews, and job hunts.' },
+      5: { name: 'Cosmic Nexus',      icon: '🌌', desc: 'Transcend perfectionism, doubt, and stagnation.' }
     };
+
+    const BOSS_LEVELS = [
+      // Realm 1: Novice Woods (Stages 1–5)
+      { stage: 1,  realm: 1, id: 'hydra',    name: 'The Procrastination Hydra',  icon: '🐉', maxHp: 250,  rewardXp: 120,  rewardGold: 90,   weakness: 'academics', desc: 'Cut off one excuse and two grow back—strike fast with small quests!' },
+      { stage: 2,  realm: 1, id: 'snooze',   name: 'Snooze Button Slime',        icon: '😴', maxHp: 300,  rewardXp: 140,  rewardGold: 105,  weakness: 'exercise',  desc: 'Melts away the moment you move your body and wake up with purpose.' },
+      { stage: 3,  realm: 1, id: 'doom',     name: 'Doomscroll Goblin',          icon: '📱', maxHp: 350,  rewardXp: 160,  rewardGold: 120,  weakness: 'academics', desc: 'Steals hours of focus through endless feeds. Starve it with study sprints.' },
+      { stage: 4,  realm: 1, id: 'chaos',    name: 'Messy Desk Gremlin',         icon: '🗂️', maxHp: 400,  rewardXp: 180,  rewardGold: 135,  weakness: 'college',   desc: 'Thrives on lost PDFs and forgotten deadlines. Organize to weaken it.' },
+      { stage: 5,  realm: 1, id: 'doubt',    name: 'Imposter Syndrome Wisp',     icon: '👻', maxHp: 475,  rewardXp: 230,  rewardGold: 175,  weakness: 'jobs',      isRealmBoss: true, desc: 'Realm Boss: Whispers that you are not ready. Prove it wrong with action.' },
+
+      // Realm 2: Iron Peaks (Stages 6–10)
+      { stage: 6,  realm: 2, id: 'couch',    name: 'Couch Gravity Ogre',         icon: '🛋️', maxHp: 550,  rewardXp: 250,  rewardGold: 190,  weakness: 'exercise',  desc: 'Bends space-time near beds and sofas. Break free with a 20-min circuit.' },
+      { stage: 7,  realm: 2, id: 'sugar',    name: 'Junk Craving Mimic',         icon: '🍩', maxHp: 625,  rewardXp: 270,  rewardGold: 210,  weakness: 'exercise',  desc: 'Disguised as a harmless reward. Counter with water, protein, and walks.' },
+      { stage: 8,  realm: 2, id: 'allnight', name: 'All-Nighter Phantom',        icon: '🌙', maxHp: 700,  rewardXp: 295,  rewardGold: 230,  weakness: 'academics', desc: 'Drains tomorrow’s memory. Defeat it by planning ahead and sleeping well.' },
+      { stage: 9,  realm: 2, id: 'budget',   name: 'Empty Wallet Bandit',        icon: '💸', maxHp: 775,  rewardXp: 320,  rewardGold: 250,  weakness: 'college',   desc: 'Ambushes student budgets via tiny impulse buys. Track every week!' },
+      { stage: 10, realm: 2, id: 'burnout',  name: 'The Burnout Golem',          icon: '🔥', maxHp: 875,  rewardXp: 380,  rewardGold: 300,  weakness: 'exercise',  isRealmBoss: true, desc: 'Realm Boss: Crushes overworked heroes. Beat it with balance and recovery.' },
+
+      // Realm 3: Scholar's Citadel (Stages 11–15)
+      { stage: 11, realm: 3, id: 'distract', name: 'Tab-Hoarder Chimera',        icon: '🌀', maxHp: 975,  rewardXp: 400,  rewardGold: 320,  weakness: 'academics', desc: 'Guards 47 open browser tabs. Single-tasking splits its heads apart.' },
+      { stage: 12, realm: 3, id: 'blank',    name: 'Blank Page Sphinx',          icon: '📜', maxHp: 1100, rewardXp: 430,  rewardGold: 345,  weakness: 'academics', desc: 'Freezes writers and coders. Use the 2-Minute Outline rule to pierce it.' },
+      { stage: 13, realm: 3, id: 'deadln',   name: 'Deadline Gargoyle',          icon: '⏳', maxHp: 1225, rewardXp: 460,  rewardGold: 370,  weakness: 'college',   desc: 'Only wakes up at 11:55 PM. Slay it early in the College Hub!' },
+      { stage: 14, realm: 3, id: 'syllabus', name: 'Syllabus Labyrinth Drake',   icon: '🐲', maxHp: 1350, rewardXp: 500,  rewardGold: 400,  weakness: 'academics', desc: 'Breathes endless chapters. Spaced repetition reveals the exit.' },
+      { stage: 15, realm: 3, id: 'exam',     name: 'The Exam Week Titan',        icon: '🗿', maxHp: 1500, rewardXp: 580,  rewardGold: 460,  weakness: 'academics', isRealmBoss: true, desc: 'Realm Boss: Shatter its armor with active recall and past papers.' },
+
+      // Realm 4: Career Spire (Stages 16–20)
+      { stage: 16, realm: 4, id: 'resume',   name: 'Black-Hole Resume Kraken',   icon: '🦑', maxHp: 1650, rewardXp: 610,  rewardGold: 490,  weakness: 'jobs',      desc: 'Swallows generic resumes whole. Strike with quantified XYZ bullets!' },
+      { stage: 17, realm: 4, id: 'cold',     name: 'Cold Outreach Frost Giant',  icon: '🧊', maxHp: 1800, rewardXp: 650,  rewardGold: 520,  weakness: 'jobs',      desc: 'Freezes shy applicants. Warm, concise messages melt its shield.' },
+      { stage: 18, realm: 4, id: 'whitebd',  name: 'Whiteboard Panic Wyvern',    icon: '💻', maxHp: 2000, rewardXp: 700,  rewardGold: 560,  weakness: 'jobs',      desc: 'Feeds on silent freezing. Explain your thought process out loud.' },
+      { stage: 19, realm: 4, id: 'reject',   name: 'Rejection Ghost Knight',     icon: '⚔️', maxHp: 2200, rewardXp: 750,  rewardGold: 600,  weakness: 'jobs',      desc: 'Every "no" is armor training. Keep building and iterating!' },
+      { stage: 20, realm: 4, id: 'career',   name: 'The Application Leviathan',  icon: '🐙', maxHp: 2500, rewardXp: 860,  rewardGold: 680,  weakness: 'jobs',      isRealmBoss: true, desc: 'Realm Boss: Conquer the deep job market with consistent weekly batches.' },
+
+      // Realm 5: Cosmic Nexus (Stages 21–25)
+      { stage: 21, realm: 5, id: 'comfort',  name: 'Comfort Zone Colossus',      icon: '🛡️', maxHp: 2800, rewardXp: 920,  rewardGold: 740,  weakness: 'exercise',  desc: 'Protects old routines. Do something slightly harder every week.' },
+      { stage: 22, realm: 5, id: 'perf',     name: 'Perfectionism Basilisk',     icon: '🐍', maxHp: 3100, rewardXp: 1000, rewardGold: 800,  weakness: 'academics', desc: 'Turns drafts to stone. Done and improved beats imaginary perfection.' },
+      { stage: 23, realm: 5, id: 'compare',  name: 'Social Comparison Specter',  icon: '🪞', maxHp: 3500, rewardXp: 1100, rewardGold: 880,  weakness: 'college',   desc: 'Shows distorted highlight reels. Race only against yesterday’s self.' },
+      { stage: 24, realm: 5, id: 'stagnate', name: 'Stagnation Overlord',        icon: '⛓️', maxHp: 4000, rewardXp: 1250, rewardGold: 1000, weakness: 'jobs',      desc: 'Chains potential with apathy. Break every link with bold projects.' },
+      { stage: 25, realm: 5, id: 'destiny',  name: 'The Architect of Chaos',     icon: '👑', maxHp: 5000, rewardXp: 2000, rewardGold: 1500, weakness: null,        isRealmBoss: true, desc: 'Final Boss: Requires true mastery across Exercise, Academics, Jobs & College!' }
+    ];
+
+    const BOSSES = Object.fromEntries(BOSS_LEVELS.map(b => [b.id, b]));
+
+    const HERO_RANKS = [
+      'Novice Spark', 'Habit Initiate', 'Focus Seeker', 'Quest Apprentice', 'Momentum Runner',
+      'Iron Trainee', 'Recall Adept', 'Routine Knight', 'Deadline Hunter', 'Realm Vanguard',
+      'Scholar Blade', 'Skill Forger', 'Career Ranger', 'Campus Captain', 'Citadel Champion',
+      'Resume Alchemist', 'Interview Duelist', 'System Architect', 'Streak Sovereign', 'Spire Warlord',
+      'Chaos Breaker', 'Nexus Sage', 'Titan Slayer', 'Grand Strategist', 'Ascended Legend'
+    ];
+    function getHeroRank(level) {
+      const idx = Math.max(0, Math.min(HERO_RANKS.length - 1, level - 1));
+      return HERO_RANKS[idx];
+    }
 
     // 28 rich, practical, curated tips across the 4 life pillars
     const TIPS_DB = [
@@ -788,7 +880,9 @@
         xpBuffCharges: 0,
         soundOn: true,
         pillars: { exercise: 10, academics: 14, jobs: 8, college: 12 },
-        boss: { id: 'hydra', hp: 500, maxHp: 500 },
+        boss: { id: 'hydra', hp: 250, maxHp: 250 },
+        defeatedBosses: [],
+        unlockedStage: 1,
         stats: { totalCompleted: 0, focusMinutes: 0, bossesSlain: 0 },
         savedTips: [],
         oracleIndex: 0,
@@ -846,6 +940,7 @@
     let state = loadState();
     let currentTab = 'command';
     let tipFilter = 'all';
+    let realmFilter = 'all';
     let showOnlySavedTips = false;
 
     function loadState() {
@@ -854,14 +949,22 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
-        return {
+        const merged = {
           ...base,
           ...parsed,
           pillars: { ...base.pillars, ...(parsed.pillars || {}) },
           boss: { ...base.boss, ...(parsed.boss || {}) },
           stats: { ...base.stats, ...(parsed.stats || {}) },
-          college: { ...base.college, ...(parsed.college || {}) }
+          college: { ...base.college, ...(parsed.college || {}) },
+          defeatedBosses: Array.isArray(parsed.defeatedBosses) ? parsed.defeatedBosses : [],
+          unlockedStage: Math.max(1, Number(parsed.unlockedStage) || 1)
         };
+        const activeBoss = BOSSES[merged.boss.id] || BOSS_LEVELS[0];
+        merged.boss.id = activeBoss.id;
+        merged.boss.maxHp = activeBoss.maxHp;
+        merged.boss.hp = Math.min(activeBoss.maxHp, Math.max(1, Number(merged.boss.hp) || activeBoss.maxHp));
+        if (activeBoss.stage > merged.unlockedStage) merged.unlockedStage = activeBoss.stage;
+        return merged;
       } catch (e) {
         return defaultState();
       }
@@ -1003,19 +1106,42 @@
         addLog(`🎉 LEVEL UP! Reached Level ${state.level} (+50 bonus Gold).`);
       }
 
+      let critHit = false;
       if (bossDmg > 0) {
+        const curBoss = BOSSES[state.boss.id] || BOSS_LEVELS[0];
+        if (pillar && curBoss.weakness && curBoss.weakness === pillar) {
+          bossDmg = Math.round(bossDmg * 1.5);
+          critHit = true;
+        }
         state.boss.hp = Math.max(0, state.boss.hp - bossDmg);
         if (state.boss.hp === 0) {
-          const b = BOSSES[state.boss.id] || BOSSES.hydra;
           state.stats.bossesSlain += 1;
-          state.gold += b.rewardGold;
-          state.xp += b.rewardXp;
-          state.boss.hp = b.maxHp;
-          addLog(`👑 Slain ${b.name}! Earned +${b.rewardXp} XP & +${b.rewardGold} Gold chest.`);
-          showToast(`👑 Boss Slain! +${b.rewardGold}g Chest!`, '--warning');
+          state.gold += curBoss.rewardGold;
+          state.xp += curBoss.rewardXp;
+          if (!state.defeatedBosses.includes(curBoss.id)) {
+            state.defeatedBosses.push(curBoss.id);
+          }
+          const nextStage = Math.min(BOSS_LEVELS.length, curBoss.stage + 1);
+          if (nextStage > state.unlockedStage) state.unlockedStage = nextStage;
+          const nextBoss = BOSS_LEVELS[curBoss.stage] || curBoss;
+          state.boss = { id: nextBoss.id, hp: nextBoss.maxHp, maxHp: nextBoss.maxHp };
+          const advanceMsg = curBoss.stage < BOSS_LEVELS.length
+            ? `Unlocked Stage ${nextBoss.stage}: ${nextBoss.name}!`
+            : `You conquered all 25 Levels!`;
+          addLog(`👑 Slain Stage ${curBoss.stage} ${curBoss.name}! +${curBoss.rewardXp} XP, +${curBoss.rewardGold}g. ${advanceMsg}`);
+          showToast(`👑 Stage ${curBoss.stage} Cleared! +${curBoss.rewardGold}g`, '--warning');
           playChime('boss');
-          launchConfetti(95);
+          launchConfetti(105);
         }
+      }
+
+      // Re-check level-ups in case boss chest XP pushed player over threshold
+      while (state.xp >= xpNeeded(state.level)) {
+        state.xp -= xpNeeded(state.level);
+        state.level += 1;
+        state.gold += 50;
+        leveled = true;
+        addLog(`🎉 LEVEL UP! Reached Level ${state.level} (${getHeroRank(state.level)}) (+50 bonus Gold).`);
       }
 
       // Check achievements
@@ -1026,14 +1152,14 @@
         }
       });
 
-      if (reason) addLog(`${reason} (+${finalXp} XP, +${gold}g${usedBuff ? ', 2× buff!' : ''})`);
+      if (reason) addLog(`${reason} (+${finalXp} XP, +${gold}g${critHit ? `, 1.5× CRIT ${bossDmg} DMG!` : ''}${usedBuff ? ', 2× buff!' : ''})`);
 
       if (leveled) {
-        showToast(`LEVEL UP → LV ${state.level}! (+50g)`, '--success');
+        showToast(`LEVEL UP → LV ${state.level} ${getHeroRank(state.level)}!`, '--success');
         playChime('levelup');
         launchConfetti(90);
       } else {
-        showToast(`+${finalXp} XP  +${gold}g${usedBuff ? ' (2×!)' : ''}`, '--success');
+        showToast(`+${finalXp} XP  +${gold}g${critHit ? ' • CRIT!' : ''}${usedBuff ? ' (2×!)' : ''}`, '--success');
         playChime('complete');
       }
 
@@ -1095,7 +1221,7 @@
       const req = xpNeeded(state.level);
       const pct = Math.min(100, Math.round((state.xp / req) * 100));
       document.getElementById('hdrLevelBadge').textContent = `LV ${state.level}`;
-      document.getElementById('hdrClassBadge').textContent = `• ${state.playerClass}`;
+      document.getElementById('hdrClassBadge').textContent = `• ${getHeroRank(state.level)} (${state.playerClass})`;
       document.getElementById('hdrXpBar').style.width = `${pct}%`;
       document.getElementById('hdrXpText').textContent = `${state.xp} / ${req} XP`;
       document.getElementById('hdrGold').textContent = state.gold;
@@ -1103,6 +1229,9 @@
       document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
       const activeCount = state.quests.filter(q => !q.completed).length;
       document.getElementById('navQuestCount').textContent = activeCount;
+      const curBoss = BOSSES[state.boss.id] || BOSS_LEVELS[0];
+      const stageBadge = document.getElementById('navStageBadge');
+      if (stageBadge) stageBadge.textContent = `${curBoss.stage}/${BOSS_LEVELS.length}`;
 
       // Clean geometric SVG emblem avatar
       document.getElementById('headerAvatar').innerHTML = `
@@ -1195,14 +1324,30 @@
       document.getElementById('statFocusMins').textContent = state.stats.focusMinutes;
       document.getElementById('statBossesSlain').textContent = state.stats.bossesSlain;
 
-      // Boss card
-      const b = BOSSES[state.boss.id] || BOSSES.hydra;
-      document.getElementById('bossSelect').value = state.boss.id;
+      // Boss card (25-stage Campaign)
+      const b = BOSSES[state.boss.id] || BOSS_LEVELS[0];
+      const realm = REALMS[b.realm] || REALMS[1];
+      const bossSel = document.getElementById('bossSelect');
+      const unlockedBosses = BOSS_LEVELS.filter(x => x.stage <= state.unlockedStage);
+      bossSel.innerHTML = unlockedBosses.map(x =>
+        `<option value="${x.id}" ${x.id === b.id ? 'selected' : ''}>Lv.${x.stage} ${escapeHtml(x.name)}</option>`
+      ).join('');
+      document.getElementById('bossStageLabel').textContent = `Stage ${b.stage} / ${BOSS_LEVELS.length} • ${realm.name}`;
+      const weakEl = document.getElementById('bossWeaknessChip');
+      if (b.weakness && PILLARS[b.weakness]) {
+        const wp = PILLARS[b.weakness];
+        weakEl.textContent = `1.5× ${wp.stat}`;
+        weakEl.className = `text-xs px-1.5 py-0.5 rounded-full font-semibold border ${wp.cls}`;
+      } else {
+        weakEl.textContent = 'Balanced Boss';
+        weakEl.className = 'text-xs px-1.5 py-0.5 rounded-full font-semibold border card-subtle text-[var(--foreground)]';
+      }
       document.getElementById('bossName').textContent = b.name;
       document.getElementById('bossEmblem').textContent = b.icon;
       document.getElementById('bossDesc').textContent = b.desc;
       document.getElementById('bossHpText').textContent = `${state.boss.hp} / ${b.maxHp}`;
       document.getElementById('bossHpBar').style.width = `${Math.round((state.boss.hp / b.maxHp) * 100)}%`;
+      document.getElementById('bossRewardPreview').textContent = `Chest: +${b.rewardXp} XP · +${b.rewardGold}g`;
 
       // Oracle tip
       const tip = TIPS_DB[state.oracleIndex % TIPS_DB.length];
@@ -1392,9 +1537,114 @@
       }).join('');
     }
 
+    function renderCampaign() {
+      const defeatedSet = new Set(state.defeatedBosses || []);
+      const defeatedCount = defeatedSet.size;
+      const pct = Math.round((defeatedCount / BOSS_LEVELS.length) * 100);
+      document.getElementById('campProgressText').textContent = `${defeatedCount} / ${BOSS_LEVELS.length}`;
+      document.getElementById('campProgressBar').style.width = `${pct}%`;
+
+      // Spotlight for current active boss
+      const active = BOSSES[state.boss.id] || BOSS_LEVELS[0];
+      const activeRealm = REALMS[active.realm] || REALMS[1];
+      const hpPct = Math.round((state.boss.hp / active.maxHp) * 100);
+      const weakBadge = active.weakness && PILLARS[active.weakness]
+        ? `<span class="text-xs px-2 py-0.5 rounded-full border font-semibold ${PILLARS[active.weakness].cls}">Weak to ${PILLARS[active.weakness].icon} ${PILLARS[active.weakness].label} (1.5× DMG)</span>`
+        : `<span class="text-xs px-2 py-0.5 rounded-full border card-subtle font-semibold">Balanced Final Boss</span>`;
+
+      document.getElementById('campActiveSpotlight').innerHTML = `
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shrink-0 border" style="background: color-mix(in srgb, var(--error) 14%, transparent); border-color: color-mix(in srgb, var(--error) 35%, transparent);">${active.icon}</div>
+          <div class="flex-1 min-w-[200px] space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--error);">Active Battle • Stage ${active.stage} / 25</span>
+              <span class="text-xs px-2 py-0.5 rounded-full card-subtle text-[var(--muted-foreground)]">${activeRealm.icon} ${activeRealm.name}</span>
+              ${weakBadge}
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold">${escapeHtml(active.name)}</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(active.desc)}</p>
+            <div class="pt-1">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>HP Remaining</span>
+                <span class="font-mono tabular-nums">${state.boss.hp} / ${active.maxHp}</span>
+              </div>
+              <div class="w-full h-3 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--error) 15%, transparent);">
+                <div class="h-full bar-fill rounded-full" style="width: ${hpPct}%; background: var(--error);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2 shrink-0">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">Chest: +${active.rewardXp} XP · +${active.rewardGold}g</div>
+            <button type="button" class="go-tab-btn btn-primary px-3.5 py-2 rounded-lg text-xs font-semibold" data-target="quests">Complete Quests to Strike →</button>
+          </div>
+        </div>`;
+
+      // Realms & levels grid
+      const realmIds = realmFilter === 'all' ? [1, 2, 3, 4, 5] : [Number(realmFilter)];
+      document.getElementById('campLevelsContainer').innerHTML = realmIds.map(rid => {
+        const realm = REALMS[rid];
+        const bosses = BOSS_LEVELS.filter(b => b.realm === rid);
+        const realmCleared = bosses.filter(b => defeatedSet.has(b.id)).length;
+        const cardsHtml = bosses.map(b => {
+          const isCurrent = b.id === active.id;
+          const isDefeated = defeatedSet.has(b.id);
+          const isUnlocked = b.stage <= state.unlockedStage;
+          const wp = b.weakness && PILLARS[b.weakness] ? PILLARS[b.weakness] : null;
+          const statusTag = isCurrent
+            ? `<span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error);">⚔️ Active</span>`
+            : isDefeated
+            ? `<span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success);">✓ Defeated</span>`
+            : isUnlocked
+            ? `<span class="text-xs px-2 py-0.5 rounded-full card-subtle font-semibold">Unlocked</span>`
+            : `<span class="text-xs px-2 py-0.5 rounded-full card-subtle text-[var(--muted-foreground)]">🔒 Locked</span>`;
+
+          return `
+            <div class="rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border ${isCurrent ? 'card-surface' : isUnlocked ? 'card-surface' : 'card-subtle opacity-60'}" style="${isCurrent ? 'border-color: var(--error);' : ''}">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold text-[var(--muted-foreground)]">LV ${b.stage}${b.isRealmBoss ? ' • BOSS' : ''}</span>
+                  ${statusTag}
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl shrink-0 card-subtle">${isUnlocked ? b.icon : '🔒'}</div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold leading-tight">${escapeHtml(b.name)}</div>
+                    <div class="text-xs font-mono text-[var(--muted-foreground)]">HP: ${b.maxHp} · +${b.rewardGold}g</div>
+                  </div>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(b.desc)}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                ${wp
+                  ? `<span class="text-xs px-1.5 py-0.5 rounded-full border ${wp.cls} font-medium">1.5× ${wp.stat}</span>`
+                  : `<span class="text-xs px-1.5 py-0.5 rounded-full border card-subtle font-medium">All Stats</span>`}
+                ${isCurrent
+                  ? `<span class="text-xs font-semibold" style="color: var(--error);">In Battle</span>`
+                  : isUnlocked
+                  ? `<button type="button" data-select-boss="${b.id}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold">${isDefeated ? 'Replay' : 'Fight'}</button>`
+                  : `<span class="text-xs text-[var(--muted-foreground)]">Clear Lv ${b.stage - 1}</span>`}
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold">${realm.icon} Realm ${rid}: ${realm.name}</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(realm.desc)}</p>
+              </div>
+              <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg card-subtle">${realmCleared} / ${bosses.length} Cleared</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cardsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
     function renderAll() {
       renderHeader();
       if (currentTab === 'command') renderCommand();
+      else if (currentTab === 'campaign') renderCampaign();
       else if (currentTab === 'quests') renderQuests();
       else if (currentTab === 'tips') renderTips();
       else if (currentTab === 'college') renderCollege();
@@ -1547,10 +1797,35 @@
     // Boss switch
     document.getElementById('bossSelect').addEventListener('change', e => {
       const b = BOSSES[e.target.value];
-      if (!b) return;
-      state.boss = { id: e.target.value, hp: b.maxHp, maxHp: b.maxHp };
+      if (!b || b.stage > state.unlockedStage) return;
+      state.boss = { id: b.id, hp: b.maxHp, maxHp: b.maxHp };
       saveState();
-      renderCommand();
+      renderAll();
+    });
+
+    // Realm filter buttons
+    document.querySelectorAll('.realm-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        realmFilter = btn.dataset.realmFilter;
+        document.querySelectorAll('.realm-filter-btn').forEach(b => {
+          b.classList.toggle('active-tab', b === btn);
+          b.classList.toggle('inactive-tab', b !== btn);
+        });
+        renderCampaign();
+      });
+    });
+
+    // Select any unlocked boss level from Campaign tab
+    document.getElementById('campLevelsContainer').addEventListener('click', e => {
+      const btn = e.target.closest('[data-select-boss]');
+      if (!btn) return;
+      const b = BOSSES[btn.dataset.selectBoss];
+      if (!b || b.stage > state.unlockedStage) return;
+      state.boss = { id: b.id, hp: b.maxHp, maxHp: b.maxHp };
+      addLog(`⚔️ Entered battle: Stage ${b.stage} ${b.name}`);
+      saveState();
+      showToast(`Challenging Stage ${b.stage}: ${b.name}!`, '--error');
+      renderAll();
     });
 
     // Oracle controls
