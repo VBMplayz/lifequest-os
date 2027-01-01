@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeQuest OS — Gamify Real Life</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f6f7fb;
+      --card: #ffffff;
+      --card-border: #e5e7eb;
+      --border: #d1d5db;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #111827;
+      --accent: #7c3aed;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0ea5e9;
+      --chart-2: #8b5cf6;
+      --chart-3: #10b981;
+      --chart-4: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1117;
+        --card: #171a23;
+        --card-border: #262b38;
+        --border: #323848;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9ca3af;
+        --placeholder: #6b7280;
+        --primary: #818cf8;
+        --primary-foreground: #0f1117;
+        --secondary: #222634;
+        --secondary-foreground: #f3f4f6;
+        --accent: #a78bfa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #38bdf8;
+        --chart-2: #a78bfa;
+        --chart-3: #34d399;
+        --chart-4: #fbbf24;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+      80% { opacity: 1; transform: translate(-50%, -38px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+    .float-toast {
+      animation: floatUp 1.35s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in { animation: popIn 0.22s ease-out; }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .pulse-soft { animation: pulseGlow 2.4s ease-in-out infinite; }
+
+    .pillar-exercise {
+      --p-color: var(--chart-1);
+      color: var(--chart-1);
+      background: color-mix(in srgb, var(--chart-1) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-1) 34%, transparent);
+    }
+    .pillar-academics {
+      --p-color: var(--chart-2);
+      color: var(--chart-2);
+      background: color-mix(in srgb, var(--chart-2) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-2) 34%, transparent);
+    }
+    .pillar-jobs {
+      --p-color: var(--chart-3);
+      color: var(--chart-3);
+      background: color-mix(in srgb, var(--chart-3) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-3) 34%, transparent);
+    }
+    .pillar-college {
+      --p-color: var(--chart-4);
+      color: var(--chart-4);
+      background: color-mix(in srgb, var(--chart-4) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-4) 34%, transparent);
+    }
+
+    .diff-common {
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+    }
+    .diff-rare {
+      color: var(--chart-2);
+      background: color-mix(in srgb, var(--chart-2) 15%, transparent);
+    }
+    .diff-epic {
+      color: var(--chart-4);
+      background: color-mix(in srgb, var(--chart-4) 15%, transparent);
+    }
+    .diff-boss {
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+    }
+
+    .bar-fill { transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ring-progress { transition: stroke-dashoffset 0.5s linear; }
+    .card-surface {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .card-subtle {
+      background: color-mix(in srgb, var(--foreground) 4%, var(--card));
+      border: 1px solid var(--card-border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { filter: brightness(0.97); }
+    .active-tab {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .inactive-tab {
+      color: var(--muted-foreground);
+      background: transparent;
+    }
+    .inactive-tab:hover {
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <!-- Floating XP/Gold Toast Layer -->
+  <div id="toastLayer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- Top Sticky Header HUD -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand + Hero Summary -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="headerAvatar" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)]" style="background: color-mix(in srgb, var(--primary) 16%, transparent);"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm sm:text-base tracking-tight truncate">LifeQuest OS</span>
+              <span id="hdrLevelBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary);">LV 1</span>
+              <span id="hdrClassBadge" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">• Scholar Adventurer</span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <div class="w-28 sm:w-40 h-2 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--foreground) 12%, transparent);">
+                <div id="hdrXpBar" class="h-full bar-fill rounded-full" style="width: 0%; background: var(--primary);"></div>
+              </div>
+              <span id="hdrXpText" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">0 / 100 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resource Chips -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="px-2.5 py-1 rounded-lg card-subtle flex items-center gap-1.5 text-xs font-semibold" title="Gold Coins">
+            <span aria-hidden="true">🪙</span>
+            <span id="hdrGold" class="font-mono tabular-nums">0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg card-subtle flex items-center gap-1.5 text-xs font-semibold" title="Daily Streak">
+            <span aria-hidden="true">🔥</span>
+            <span id="hdrStreak" class="font-mono tabular-nums">0d</span>
+          </div>
+          <button id="soundToggleBtn" type="button" class="px-2.5 py-1 rounded-lg card-subtle text-xs font-medium hover:opacity-80 transition" title="Toggle Sound Effects">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button id="openQuickAddBtn" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+            <span>+ Quest</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 mt-2.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5" aria-label="Main navigation">
+        <button data-tab="command" class="tab-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⚔️ Command</button>
+        <button data-tab="quests" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">📜 Quests <span id="navQuestCount" class="ml-1 opacity-80 font-mono">0</span></button>
+        <button data-tab="tips" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">💡 Tips Vault</button>
+        <button data-tab="college" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎓 College Hub</button>
+        <button data-tab="focus" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⏱️ Focus Arena</button>
+        <button data-tab="rewards" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎁 Rewards</button>
+        <button data-tab="profile" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🛡️ Profile</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+
+    <!-- ==================== TAB 1: COMMAND CENTER ==================== -->
+    <section id="tab-command" class="tab-panel space-y-4 pop-in">
+      <!-- Top Row: Hero Stats + Radar | Daily Boss -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Hero & Attribute Radar -->
+        <div class="lg:col-span-7 card-surface rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Hero Dashboard</p>
+              <h1 id="cmdHeroGreeting" class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Welcome back, Explorer!</h1>
+              <p id="cmdHeroSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Turn daily goals into XP, conquer your weekly boss, and level up every pillar of life.</p>
+            </div>
+            <div id="buffBanner" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold" style="background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning);">
+              ⚡ 2× XP Potion Active (<span id="buffCount">0</span> quests left)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <!-- Dynamic SVG Radar Chart -->
+            <div class="flex flex-col items-center justify-center">
+              <div id="radarChartContainer" class="w-full max-w-[230px]"></div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">Balanced life builds stronger heroes</p>
+            </div>
+
+            <!-- 4 Core Pillar Stat Bars -->
+            <div class="space-y-3" id="pillarStatBars"></div>
+          </div>
+
+          <!-- Quick Mini Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-[var(--card-border)]">
+            <div class="card-subtle rounded-xl px-3 py-2">
+              <div class="text-xs text-[var(--muted-foreground)]">Completed</div>
+              <div id="statTotalDone" class="text-lg font-bold font-mono tabular-nums">0</div>
+            </div>
+            <div class="card-subtle rounded-xl px-3 py-2">
+              <div class="text-xs text-[var(--muted-foreground)]">Active Quests</div>
+              <div id="statActiveCount" class="text-lg font-bold font-mono tabular-nums">0</div>
+            </div>
+            <div class="card-subtle rounded-xl px-3 py-2">
+              <div class="text-xs text-[var(--muted-foreground)]">Focus Mins</div>
+              <div id="statFocusMins" class="text-lg font-bold font-mono tabular-nums">0</div>
+            </div>
+            <div class="card-subtle rounded-xl px-3 py-2">
+              <div class="text-xs text-[var(--muted-foreground)]">Bosses Slain</div>
+              <div id="statBossesSlain" class="text-lg font-bold font-mono tabular-nums">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Boss Battle + Daily Oracle Tip -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- Weekly Boss Card -->
+          <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--error);">Weekly Boss Battle</p>
+                <h2 id="bossName" class="text-lg font-bold mt-0.5">The Procrastination Hydra</h2>
+              </div>
+              <select id="bossSelect" class="text-xs rounded-lg px-2 py-1 card-subtle bg-[var(--card)] text-[var(--foreground)] focus:outline-none">
+                <option value="hydra">Procrastination Hydra</option>
+                <option value="exam">Exam Week Titan</option>
+                <option value="career">Application Leviathan</option>
+                <option value="burnout">Burnout Golem</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="bossEmblem" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 border" style="background: color-mix(in srgb, var(--error) 12%, transparent); border-color: color-mix(in srgb, var(--error) 30%, transparent);">🐉</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Boss HP</span>
+                  <span id="bossHpText" class="font-mono tabular-nums">500 / 500</span>
+                </div>
+                <div class="w-full h-3 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--error) 15%, transparent);">
+                  <div id="bossHpBar" class="h-full bar-fill rounded-full" style="width: 100%; background: var(--error);"></div>
+                </div>
+                <p id="bossDesc" class="text-xs text-[var(--muted-foreground)] mt-1.5">Complete quests to deal damage equal to their XP reward!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Oracle Tip Card -->
+          <div class="card-surface rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">Daily Strategist Tip</span>
+                <span id="oraclePillarBadge" class="text-xs px-2 py-0.5 rounded-full border font-medium">Academics</span>
+              </div>
+              <h3 id="oracleTitle" class="text-base font-bold mt-2">The Feynman Check</h3>
+              <p id="oracleBody" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+              <button id="oracleAcceptBtn" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold transition">+ Accept as Quest</button>
+              <button id="oracleNextBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold transition">Next Tip ↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Priority Quests -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Priority Quests</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Check off quests to earn XP, Gold, Stat Points, and Boss damage.</p>
+          </div>
+          <button type="button" class="go-tab-btn btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold" data-target="quests">View Full Board →</button>
+        </div>
+        <div id="cmdPriorityList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Quick Pillar Launchpad -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" class="card-surface rounded-2xl p-3.5 text-left hover:opacity-90 transition space-y-1 quick-tip-jump" data-pillar="exercise">
+          <div class="text-xl">🏋️</div>
+          <div class="text-sm font-bold">Exercise Tips</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Strength, mobility & dorm routines</div>
+        </button>
+        <button type="button" class="card-surface rounded-2xl p-3.5 text-left hover:opacity-90 transition space-y-1 quick-tip-jump" data-pillar="academics">
+          <div class="text-xl">📚</div>
+          <div class="text-sm font-bold">Academic Tips</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Active recall, exams & deep study</div>
+        </button>
+        <button type="button" class="card-surface rounded-2xl p-3.5 text-left hover:opacity-90 transition space-y-1 quick-tip-jump" data-pillar="jobs">
+          <div class="text-xl">💼</div>
+          <div class="text-sm font-bold">Job & Career Tips</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Resumes, interviews & outreach</div>
+        </button>
+        <button type="button" class="card-surface rounded-2xl p-3.5 text-left hover:opacity-90 transition space-y-1 go-tab-btn" data-target="college">
+          <div class="text-xl">🎓</div>
+          <div class="text-sm font-bold">College Hub</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Track GPA, credits & deadlines</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: QUEST BOARD ==================== -->
+    <section id="tab-quests" class="tab-panel hidden space-y-4 pop-in">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold">Quest Board</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Manage your daily habits, side quests, and epic life milestones.</p>
+          </div>
+          <button id="questTabAddBtn" type="button" class="btn-primary px-3.5 py-2 rounded-lg text-xs font-semibold transition">+ Create Custom Quest</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+          <input id="questSearch" type="text" placeholder="Search quests..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
+          <select id="questFilterPillar" class="px-2.5 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] focus:outline-none">
+            <option value="all">All Pillars</option>
+            <option value="exercise">🏋️ Exercise (STR)</option>
+            <option value="academics">📚 Academics (INT)</option>
+            <option value="jobs">💼 Jobs (CAR)</option>
+            <option value="college">🎓 College (WIS)</option>
+          </select>
+          <select id="questFilterStatus" class="px-2.5 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] focus:outline-none">
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="all">All Status</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="questBoardList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TIPS VAULT ==================== -->
+    <section id="tab-tips" class="tab-panel hidden space-y-4 pop-in">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold">Tips Vault & Strategy Codex</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Curated, science-backed tips for Exercises, Academics, Jobs, and College life. Convert any tip directly into a Quest!</p>
+          </div>
+          <button id="toggleSavedTipsBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold transition">⭐ Saved (<span id="savedTipsCount">0</span>)</button>
+        </div>
+
+        <!-- Pillar Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-tip-filter="all" class="tip-filter-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">All Tips (28)</button>
+          <button data-tip-filter="exercise" class="tip-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🏋️ Exercises</button>
+          <button data-tip-filter="academics" class="tip-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">📚 Academics</button>
+          <button data-tip-filter="jobs" class="tip-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">💼 Jobs & Career</button>
+          <button data-tip-filter="college" class="tip-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🎓 College Details</button>
+        </div>
+
+        <input id="tipSearch" type="text" placeholder="Search tips (e.g., resume, squat, active recall, scholarship)..." class="w-full px-3 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none" />
+      </div>
+
+      <div id="tipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: COLLEGE HUB ==================== -->
+    <section id="tab-college" class="tab-panel hidden space-y-4 pop-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- College Details Form / Overview -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-bold">College Profile & Academic Map</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Keep all essential college details in one place.</p>
+            </div>
+            <span class="text-2xl">🎓</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Target / Current College</span>
+              <input id="colName" type="text" placeholder="e.g., IIT Delhi / State Univ" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Major / Program</span>
+              <input id="colMajor" type="text" placeholder="e.g., B.Tech Computer Science" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Current / Entry Semester</span>
+              <input id="colSemester" type="text" placeholder="e.g., Semester 4 / Fall 2027" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Target GPA / CGPA</span>
+              <input id="colGpa" type="text" placeholder="e.g., 8.8 / 10 or 3.8 / 4.0" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Credits Completed</span>
+              <input id="colCreditsDone" type="number" min="0" max="400" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] font-mono" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Total Credits Required</span>
+              <input id="colCreditsTotal" type="number" min="1" max="400" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] font-mono" />
+            </label>
+          </div>
+
+          <div class="pt-1">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Degree Completion Progress</span>
+              <span id="colProgressPct" class="font-mono tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--chart-4) 18%, transparent);">
+              <div id="colProgressBar" class="h-full bar-fill rounded-full" style="width: 0%; background: var(--chart-4);"></div>
+            </div>
+          </div>
+
+          <label class="block text-xs font-medium space-y-1">
+            <span class="text-[var(--muted-foreground)]">Key Campus Notes (Advisor, Portal, Clubs, Scholarships)</span>
+            <textarea id="colNotes" rows="3" placeholder="Save advisor email, financial aid portal notes, hostel deadlines, or target research labs..." class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] resize-none"></textarea>
+          </label>
+
+          <button id="saveCollegeBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold transition">Save College Details (+15 XP)</button>
+        </div>
+
+        <!-- Deadlines & Milestones Tracker -->
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col">
+          <div>
+            <h2 class="text-lg font-bold">College Deadlines & Checkpoints</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Track admissions, exam registrations, scholarships, and project submissions. Checking one off awards +40 XP & +25 Gold!</p>
+          </div>
+
+          <form id="deadlineForm" class="flex flex-wrap gap-2">
+            <input id="dlTitle" type="text" required placeholder="e.g., Merit Scholarship Form" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            <input id="dlDate" type="date" required class="px-2.5 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            <button type="submit" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Add</button>
+          </form>
+
+          <div id="deadlineList" class="space-y-2 flex-1"></div>
+
+          <div class="pt-3 border-t border-[var(--card-border)]">
+            <p class="text-xs font-semibold mb-2 text-[var(--muted-foreground)]">Quick College Checklist Tips</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="card-subtle rounded-lg p-2.5"><strong>Verify Prerequisites:</strong> Check credit chains 2 semesters ahead to avoid graduation delays.</div>
+              <div class="card-subtle rounded-lg p-2.5"><strong>Fee & Aid Windows:</strong> Set reminders 14 days before scholarship and tuition deadlines.</div>
+              <div class="card-subtle rounded-lg p-2.5"><strong>Faculty Network:</strong> Visit office hours early—strong recommendations start before final exams.</div>
+              <div class="card-subtle rounded-lg p-2.5"><strong>Compare Outcomes:</strong> Evaluate colleges on placement rates, lab access, alumni & net cost.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FOCUS ARENA ==================== -->
+    <section id="tab-focus" class="tab-panel hidden space-y-4 pop-in">
+      <div class="max-w-xl mx-auto card-surface rounded-2xl p-5 sm:p-6 text-center space-y-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--primary);">Focus Dungeon</p>
+          <h1 class="text-xl font-bold mt-0.5">Deep Work Timer</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">Defeat distractions for bonus XP, Gold, and pillar mastery.</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button data-mins="15" class="focus-preset btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">15m Sprint</button>
+          <button data-mins="25" class="focus-preset active-tab px-3 py-1.5 rounded-lg text-xs font-semibold">25m Focus</button>
+          <button data-mins="45" class="focus-preset btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">45m Deep</button>
+          <button data-mins="5" class="focus-preset btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">5m Rest</button>
+        </div>
+
+        <!-- SVG Timer Ring -->
+        <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+          <svg class="w-52 h-52 -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="86" stroke="var(--card-border)" stroke-width="12" fill="none" />
+            <circle id="timerRing" class="ring-progress" cx="100" cy="100" r="86" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="540.35" stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="text-4xl font-bold font-mono tabular-nums">25:00</span>
+            <span id="timerStatusLabel" class="text-xs text-[var(--muted-foreground)] mt-1">Ready to begin</span>
+          </div>
+        </div>
+
+        <!-- Pillar Reward Link -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)]">Award XP to:</span>
+          <select id="focusPillar" class="px-3 py-1.5 rounded-lg card-subtle bg-[var(--card)] text-[var(--foreground)]">
+            <option value="academics">📚 Academics (INT)</option>
+            <option value="exercise">🏋️ Exercise (STR)</option>
+            <option value="jobs">💼 Jobs & Career (CAR)</option>
+            <option value="college">🎓 College Admin (WIS)</option>
+          </select>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-center gap-2.5">
+          <button id="timerStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold transition">Start Session</button>
+          <button id="timerResetBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold transition">Reset</button>
+          <button id="timerCompleteDemoBtn" type="button" class="btn-secondary px-3 py-2.5 rounded-xl text-xs font-semibold transition" title="Log session early for completed work">Finish Early</button>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)]">Reward formula: ~2 XP &amp; 1 Gold per focused minute. Sessions saved automatically.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REWARDS SHOP ==================== -->
+    <section id="tab-rewards" class="tab-panel hidden space-y-4 pop-in">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold">Rewards Tavern & Treasury</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Spend your hard-earned Gold on power-ups or real-life guilt-free treats.</p>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl card-subtle text-sm font-bold flex items-center gap-2">
+          <span>🪙</span>
+          <span id="shopGoldBalance" class="font-mono tabular-nums">0</span>
+          <span class="text-xs font-normal text-[var(--muted-foreground)]">Gold</span>
+        </div>
+      </div>
+
+      <!-- Shop Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="rewardsGrid"></div>
+
+      <!-- Add Custom Reward -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-bold">Add Custom Real-Life Reward</h2>
+        <form id="customRewardForm" class="flex flex-wrap gap-2">
+          <input id="rewTitle" type="text" required placeholder="e.g., Order favorite biryani" class="flex-1 min-w-[160px] px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+          <input id="rewCost" type="number" min="10" max="10000" value="120" required class="w-24 px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)] font-mono" placeholder="Gold" />
+          <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Add Reward</button>
+        </form>
+      </div>
+
+      <!-- Achievements Section -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Achievements & Badges</h2>
+          <span id="badgeProgressText" class="text-xs font-mono text-[var(--muted-foreground)]">0 / 8 unlocked</span>
+        </div>
+        <div id="achievementsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: PROFILE & DATA ==================== -->
+    <section id="tab-profile" class="tab-panel hidden space-y-4 pop-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <h1 class="text-lg font-bold">Hero Identity</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Player Name</span>
+              <input id="profName" type="text" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+            </label>
+            <label class="block text-xs font-medium space-y-1">
+              <span class="text-[var(--muted-foreground)]">Character Class</span>
+              <select id="profClass" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+                <option value="Scholar Adventurer">Scholar Adventurer</option>
+                <option value="Code Alchemist">Code Alchemist</option>
+                <option value="Iron Sprinter">Iron Sprinter</option>
+                <option value="Career Tactician">Career Tactician</option>
+                <option value="Campus Strategist">Campus Strategist</option>
+              </select>
+            </label>
+          </div>
+          <button id="saveProfileBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Update Hero</button>
+
+          <div class="pt-4 border-t border-[var(--card-border)] space-y-2.5">
+            <h2 class="text-sm font-bold">Save &amp; Portability</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Your progress automatically persists in your browser. Export a backup anytime.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">Export JSON Backup</button>
+              <label class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+                Import Backup
+                <input id="importFileInput" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, transparent); background: color-mix(in srgb, var(--error) 10%, transparent);">Reset Progress</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-lg font-bold">Recent Activity Log</h2>
+          <div id="activityLog" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: CREATE QUEST ==================== -->
+  <div id="questModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3" style="background: rgba(0,0,0,0.48); backdrop-filter: blur(2px);">
+    <div class="card-surface rounded-2xl w-full max-w-md p-5 space-y-4 pop-in">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Create New Quest</h2>
+        <button id="closeQuestModalBtn" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-2 py-1">✕</button>
+      </div>
+      <form id="createQuestForm" class="space-y-3">
+        <label class="block text-xs font-medium space-y-1">
+          <span class="text-[var(--muted-foreground)]">Quest Title</span>
+          <input id="qTitleInput" type="text" required placeholder="e.g., Solve 3 DSA problems or 25 push-ups" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-xs font-medium space-y-1">
+            <span class="text-[var(--muted-foreground)]">Life Pillar</span>
+            <select id="qPillarInput" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+              <option value="exercise">🏋️ Exercise (STR)</option>
+              <option value="academics">📚 Academics (INT)</option>
+              <option value="jobs">💼 Jobs & Career (CAR)</option>
+              <option value="college">🎓 College (WIS)</option>
+            </select>
+          </label>
+          <label class="block text-xs font-medium space-y-1">
+            <span class="text-[var(--muted-foreground)]">Difficulty</span>
+            <select id="qDiffInput" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+              <option value="common">Common (+25 XP / +15g)</option>
+              <option value="rare">Rare (+60 XP / +40g)</option>
+              <option value="epic">Epic (+120 XP / +80g)</option>
+              <option value="boss">Boss (+250 XP / +180g)</option>
+            </select>
+          </label>
+        </div>
+        <label class="block text-xs font-medium space-y-1">
+          <span class="text-[var(--muted-foreground)]">Quest Type</span>
+          <select id="qTypeInput" class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+            <option value="Daily">Daily Quest</option>
+            <option value="Side Quest">Side Quest</option>
+            <option value="Habit">Habit</option>
+            <option value="Milestone">Milestone</option>
+          </select>
+        </label>
+        <label class="block text-xs font-medium space-y-1">
+          <span class="text-[var(--muted-foreground)]">Action Note (optional)</span>
+          <input id="qNoteInput" type="text" placeholder="Keep it concrete and achievable..." class="w-full px-3 py-2 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]" />
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelQuestBtn" type="button" class="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold">Cancel</button>
+          <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Add Quest</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'lifequest_os_save_v1';
+
+    const PILLARS = {
+      exercise:  { label: 'Exercise',  stat: 'STR', icon: '🏋️', colorVar: '--chart-1', cls: 'pillar-exercise' },
+      academics: { label: 'Academics', stat: 'INT', icon: '📚', colorVar: '--chart-2', cls: 'pillar-academics' },
+      jobs:      { label: 'Jobs',      stat: 'CAR', icon: '💼', colorVar: '--chart-3', cls: 'pillar-jobs' },
+      college:   { label: 'College',   stat: 'WIS', icon: '🎓', colorVar: '--chart-4', cls: 'pillar-college' }
+    };
+
+    const DIFFICULTIES = {
+      common: { label: 'Common', xp: 25,  gold: 15,  statGain: 4,  cls: 'diff-common' },
+      rare:   { label: 'Rare',   xp: 60,  gold: 40,  statGain: 9,  cls: 'diff-rare' },
+      epic:   { label: 'Epic',   xp: 120, gold: 80,  statGain: 16, cls: 'diff-epic' },
+      boss:   { label: 'Boss',   xp: 250, gold: 180, statGain: 28, cls: 'diff-boss' }
+    };
+
+    const BOSSES = {
+      hydra:   { name: 'The Procrastination Hydra', icon: '🐉', maxHp: 500, rewardXp: 150, rewardGold: 120, desc: 'Defeat delays by completing quests—each quest deals damage equal to its XP.' },
+      exam:    { name: 'Exam Week Titan',           icon: '🗿', maxHp: 650, rewardXp: 200, rewardGold: 160, desc: 'Break down study chapters into quests to chip away at this giant.' },
+      career:  { name: 'Application Leviathan',     icon: '🐙', maxHp: 600, rewardXp: 190, rewardGold: 150, desc: 'Every resume edit, DSA problem, and outreach message strikes hard.' },
+      burnout: { name: 'Burnout Golem',             icon: '🔥', maxHp: 450, rewardXp: 140, rewardGold: 110, desc: 'Beat it with balanced habits: workouts, rest, and steady progress.' }
+    };
+
+    // 28 rich, practical, curated tips across the 4 life pillars
+    const TIPS_DB = [
+      // EXERCISES (7)
+      { id: 'ex1', pillar: 'exercise', title: 'Progressive Overload Rule', impact: 'High Impact', body: 'Add just 1 extra rep, 5 seconds of hold, or 2.5% more weight each week. Track sets so your body has a clear signal to adapt.', why: 'Consistent small challenges beat random exhausting workouts.', questTitle: 'Log 1 progressive overload workout set' },
+      { id: 'ex2', pillar: 'exercise', title: '20-Minute Dorm / Home Circuit', impact: 'Beginner Friendly', body: 'Do 3 rounds: 10 push-ups (or incline), 15 bodyweight squats, 20-second plank, 20 jumping jacks. Rest 60s between rounds.', why: 'Zero equipment or gym commute removes friction to starting.', questTitle: 'Complete 3-round bodyweight circuit' },
+      { id: 'ex3', pillar: 'exercise', title: 'Post-Meal 10-Min Walk', impact: 'Energy Boost', body: 'Walk briskly for 10 minutes after lunch or dinner. It helps flatten post-meal sluggishness and boosts afternoon study focus.', why: 'Light movement aids digestion and clears brain fog naturally.', questTitle: 'Take a 10-minute brisk walk after a meal' },
+      { id: 'ex4', pillar: 'exercise', title: 'Desk Posture Reset (90/90)', impact: 'Daily Habit', body: 'Every 60 minutes of studying, roll shoulders back 10 times, stretch chest in a doorway for 20s, and do 10 chin tucks.', why: 'Prevents neck strain and keeps breathing deep during long sessions.', questTitle: 'Do 3 posture resets while studying today' },
+      { id: 'ex5', pillar: 'exercise', title: 'Protein & Hydration Anchor', impact: 'Recovery', body: 'Drink a full glass of water upon waking and include a clear protein source (eggs, dal, paneer, yogurt, chicken, tofu) at every main meal.', why: 'Muscle repair and focus drop sharply when mildly dehydrated.', questTitle: 'Hit hydration & protein target for 2 meals' },
+      { id: 'ex6', pillar: 'exercise', title: 'Zone 2 Cardio Base', impact: 'Endurance', body: 'Aim for 2–3 sessions a week at a conversational pace (jog, cycle, brisk incline walk) for 25–30 minutes.', why: 'Builds heart efficiency and reduces perceived stress all week.', questTitle: 'Complete 25 mins of steady Zone 2 cardio' },
+      { id: 'ex7', pillar: 'exercise', title: 'Sleep Is Your Secret Buff', impact: 'Foundation', body: 'Keep a consistent wake time and dim bright screens 30 minutes before bed. Aim for 7–8 hours for peak memory and recovery.', why: 'Sleep consolidates both motor skills and studied material.', questTitle: 'Dim screens 30 min before bedtime tonight' },
+
+      // ACADEMICS (7)
+      { id: 'ac1', pillar: 'academics', title: 'The Feynman Technique', impact: 'High Impact', body: 'Explain a tough concept aloud in simple words as if teaching a 12-year-old. Wherever you hesitate, reopen the book and fix that gap.', why: 'Exposes the illusion of knowing far faster than rereading notes.', questTitle: 'Explain 1 tough concept aloud (Feynman)' },
+      { id: 'ac2', pillar: 'academics', title: 'Active Recall > Highlighting', impact: 'Exam Essential', body: 'Close the textbook after reading a section and write down 3–5 bullet points from memory, then check what you missed.', why: 'Retrieving memories physically strengthens neural pathways.', questTitle: 'Do 1 closed-book active recall blurt sheet' },
+      { id: 'ac3', pillar: 'academics', title: 'Spaced Repetition (1-3-7-21)', impact: 'Long-Term', body: 'Review new material after 1 day, 3 days, 7 days, and 21 days using flashcards or quick practice problems.', why: 'Beats the forgetting curve without last-minute cramming.', questTitle: 'Review yesterday’s notes + make 5 flashcards' },
+      { id: 'ac4', pillar: 'academics', title: 'Past-Paper Simulation', impact: 'Exam Essential', body: 'Solve 1 previous-year exam under strict timer rules with zero notes. Grade ruthlessly and turn every mistake into a mini-drill.', why: 'Trains pacing, exam calm, and exposes high-weightage topics.', questTitle: 'Solve 1 timed past-paper question set' },
+      { id: 'ac5', pillar: 'academics', title: 'Two-Minute Start Rule', impact: 'Beat Inertia', body: 'When stuck procrastinating on an assignment, commit to only 2 minutes of opening the doc and outlining 3 headings.', why: 'Starting friction is the hardest part; momentum handles the rest.', questTitle: 'Outline 3 headings of an assignment' },
+      { id: 'ac6', pillar: 'academics', title: 'Cornell Note Structure', impact: 'Organization', body: 'Split each page into Main Notes (right), Key Questions/Cues (left), and a 2-sentence Summary (bottom) written right after class.', why: 'Turns passive lecture notes into an instant self-quiz deck.', questTitle: 'Summarize today’s lecture in 2 sentences' },
+      { id: 'ac7', pillar: 'academics', title: 'Interleaved Practice', impact: 'Deep Mastery', body: 'Instead of doing 20 identical problems in a row, mix 2–3 problem types so your brain practices choosing the right method.', why: 'Real exams never tell you which chapter a question belongs to.', questTitle: 'Solve a mixed set of 6 practice problems' },
+
+      // JOBS & CAREER (7)
+      { id: 'jb1', pillar: 'jobs', title: 'Google XYZ Resume Formula', impact: 'High Impact', body: 'Rewrite resume bullets as: "Accomplished [X] as measured by [Y], by doing [Z]." Quantify speed, users, revenue, or time saved.', why: 'Recruiters scan resumes in seconds; metrics prove real impact.', questTitle: 'Rewrite 2 resume bullets with XYZ metrics' },
+      { id: 'jb2', pillar: 'jobs', title: 'Proof-of-Work Portfolio', impact: 'Stand Out', body: 'Build 2–3 polished, deployed projects that solve a real problem. Include a crisp README, screenshots, and a 60-second demo.', why: 'Live projects beat generic lists of tutorials every single time.', questTitle: 'Polish README or demo for 1 project' },
+      { id: 'jb3', pillar: 'jobs', title: 'Warm Outreach Message', impact: 'Hidden Market', body: 'Message an alumnus or engineer with a 3-sentence note: shared context, specific question about their work, and zero pushy ask.', why: 'Referrals drastically boost interview response rates.', questTitle: 'Send 1 thoughtful alumni/networking message' },
+      { id: 'jb4', pillar: 'jobs', title: 'STAR Method Interview Bank', impact: 'Interview Prep', body: 'Write 6 short stories (Situation, Task, Action, Result) covering conflict, leadership, failure, tight deadlines, and proudest win.', why: 'Prepares you to answer almost any behavioral interview calmly.', questTitle: 'Draft 1 STAR story for your interview bank' },
+      { id: 'jb5', pillar: 'jobs', title: 'Weekly Application Pipeline', impact: 'Consistency', body: 'Track roles in a simple sheet (Company, Role, Applied Date, Follow-up, Referral). Batch 3–5 tailored applications per week.', why: 'Reduces stress and stops missed follow-ups or duplicate efforts.', questTitle: 'Apply to 2 tailored roles & log them' },
+      { id: 'jb6', pillar: 'jobs', title: 'Read Job Descriptions Like a Map', impact: 'Strategy', body: 'Collect 5 dream job postings and list the top 5 repeated skills. Build your next 30 days of learning directly around that overlap.', why: 'Eliminates guesswork and aligns study time with market demand.', questTitle: 'Compare 3 job descriptions & list skill gaps' },
+      { id: 'jb7', pillar: 'jobs', title: 'Mock Interview Out Loud', impact: 'Confidence', body: 'Practice explaining your thought process aloud while solving 1 problem or answering 3 HR questions on camera or with a friend.', why: 'Communication under pressure is a trainable skill.', questTitle: 'Record/do a 10-minute mock interview' },
+
+      // COLLEGE DETAILS (7)
+      { id: 'cl1', pillar: 'college', title: 'Smart College Shortlisting', impact: 'Admissions', body: 'Group colleges into Dream, Match, and Safe tiers. Compare net cost (tuition minus aid), placement medians, labs, and alumni reach.', why: 'Balanced lists prevent both over-reaching and unnecessary debt.', questTitle: 'Compare 3 colleges on cost & placements' },
+      { id: 'cl2', pillar: 'college', title: 'Scholarship & Aid Stacking', impact: 'Financial', body: 'Check institute merit grants, government portals, and external foundations 2–3 months early. Keep PDFs of transcripts/IDs in one folder.', why: 'Free funding rewards early, organized applicants disproportionately.', questTitle: 'Research 2 scholarships & note deadlines' },
+      { id: 'cl3', pillar: 'college', title: 'Audit Your Degree Credits', impact: 'Planning', body: 'Map core courses, electives, and lab prerequisites across remaining semesters so you never miss a graduation requirement.', why: 'Prerequisite chains can silently add an extra term if ignored.', questTitle: 'Update credits & check next-term prereqs' },
+      { id: 'cl4', pillar: 'college', title: 'Use Faculty Office Hours', impact: 'Growth', body: 'Drop by office hours twice a semester with 1 thoughtful question—not just before finals. Ask about projects or reading lists.', why: 'Mentorship, lab spots, and strong LORs start with visibility.', questTitle: 'Prepare 1 question for a professor/mentor' },
+      { id: 'cl5', pillar: 'college', title: 'Pick 1 Skill Club + 1 Fun Club', impact: 'Campus Life', body: 'Avoid joining 8 clubs loosely. Commit deeply to 1 career/academic society (build/lead) and 1 hobby/sports group for balance.', why: 'Depth builds leadership stories and lifelong friendships.', questTitle: 'Explore 1 campus club or student event' },
+      { id: 'cl6', pillar: 'college', title: 'Budget With 50/30/20 Flex', impact: 'Money', body: 'Track monthly essentials (food, commute, books), fun money, and an emergency buffer. Review spending once every Sunday.', why: 'Small daily leaks drain semester budgets silently.', questTitle: 'Review this week’s student expenses' },
+      { id: 'cl7', pillar: 'college', title: 'Central Document Vault', impact: 'Admin', body: 'Keep scanned copies of admit card, ID, marksheets, resume, and fee receipts in a clearly named cloud folder for instant access.', why: 'Saves hours of panic before internships, exams, and visas.', questTitle: 'Organize key college docs into 1 folder' }
+    ];
+
+    const DEFAULT_REWARDS = [
+      { id: 'r1', title: 'Guilt-Free Gaming / Show Hour', desc: 'Unplug for 60 minutes with zero guilt.', cost: 80, icon: '🎮', type: 'real' },
+      { id: 'r2', title: 'Favorite Coffee / Treat', desc: 'Enjoy a snack, chai, or smoothie you love.', cost: 110, icon: '☕', type: 'real' },
+      { id: 'r3', title: '2× XP Elixir', desc: 'Doubles XP & Boss DMG for your next 3 quests!', cost: 140, icon: '🧪', type: 'buff' },
+      { id: 'r4', title: 'Movie / Outing Night', desc: 'Full evening reward after a productive week.', cost: 260, icon: '🎬', type: 'real' },
+      { id: 'r5', title: 'Lazy Rest Day Token', desc: 'Take a restorative break while protecting momentum.', cost: 320, icon: '🛌', type: 'real' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first',   icon: '🗡️', title: 'First Quest',    desc: 'Complete 1 quest',               check: s => s.stats.totalCompleted >= 1 },
+      { id: 'five',    icon: '🔥', title: 'Momentum',       desc: 'Complete 5 quests',              check: s => s.stats.totalCompleted >= 5 },
+      { id: 'fit3',    icon: '💪', title: 'Iron Habit',     desc: 'STR reaches 25+',                check: s => s.pillars.exercise >= 25 },
+      { id: 'acad3',   icon: '🧠', title: 'Scholar Mind',   desc: 'INT reaches 25+',                check: s => s.pillars.academics >= 25 },
+      { id: 'job3',    icon: '🚀', title: 'Career Builder', desc: 'CAR reaches 25+',                check: s => s.pillars.jobs >= 25 },
+      { id: 'col3',    icon: '🏛️', title: 'Campus Pro',     desc: 'WIS reaches 25+',                check: s => s.pillars.college >= 25 },
+      { id: 'boss1',   icon: '👑', title: 'Boss Slayer',    desc: 'Defeat 1 weekly boss',           check: s => s.stats.bossesSlain >= 1 },
+      { id: 'lvl5',    icon: '⭐', title: 'Level 5 Hero',   desc: 'Reach Hero Level 5',             check: s => s.level >= 5 }
+    ];
+
+    function defaultState() {
+      return {
+        playerName: 'Explorer',
+        playerClass: 'Scholar Adventurer',
+        level: 1,
+        xp: 0,
+        gold: 60,
+        streak: 1,
+        lastActiveDate: todayStr(),
+        xpBuffCharges: 0,
+        soundOn: true,
+        pillars: { exercise: 10, academics: 14, jobs: 8, college: 12 },
+        boss: { id: 'hydra', hp: 500, maxHp: 500 },
+        stats: { totalCompleted: 0, focusMinutes: 0, bossesSlain: 0 },
+        savedTips: [],
+        oracleIndex: 0,
+        unlockedBadges: [],
+        college: {
+          name: '',
+          major: '',
+          semester: '',
+          gpa: '',
+          creditsDone: 0,
+          creditsTotal: 160,
+          notes: '',
+          deadlines: [
+            { id: 'dl1', title: 'Verify semester course registration & electives', date: addDaysStr(10), done: false },
+            { id: 'dl2', title: 'Check scholarship / financial aid portal', date: addDaysStr(21), done: false }
+          ]
+        },
+        quests: [
+          { id: 'q1', title: '20-min Bodyweight Workout Circuit', pillar: 'exercise', diff: 'rare', type: 'Daily', note: '3 rounds: push-ups, squats, plank, jacks', completed: false, createdAt: Date.now() },
+          { id: 'q2', title: 'Closed-Book Active Recall (1 Chapter)', pillar: 'academics', diff: 'rare', type: 'Daily', note: 'Write 5 bullet points from memory, then check', completed: false, createdAt: Date.now() },
+          { id: 'q3', title: 'Rewrite 2 Resume Bullets (XYZ Formula)', pillar: 'jobs', diff: 'epic', type: 'Side Quest', note: 'Add clear numbers and measurable outcomes', completed: false, createdAt: Date.now() },
+          { id: 'q4', title: 'Update College Credits & Key Deadlines', pillar: 'college', diff: 'common', type: 'Milestone', note: 'Fill out the College Hub profile', completed: false, createdAt: Date.now() }
+        ],
+        rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+        log: [
+          { ts: Date.now(), text: 'Welcome to LifeQuest OS! Your adventure begins with 60 starter Gold.' }
+        ]
+      };
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+    function addDaysStr(n) {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    function xpNeeded(level) {
+      return Math.round(100 + (level - 1) * 65);
+    }
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    let state = loadState();
+    let currentTab = 'command';
+    let tipFilter = 'all';
+    let showOnlySavedTips = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          pillars: { ...base.pillars, ...(parsed.pillars || {}) },
+          boss: { ...base.boss, ...(parsed.boss || {}) },
+          stats: { ...base.stats, ...(parsed.stats || {}) },
+          college: { ...base.college, ...(parsed.college || {}) }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Gentle Web Audio synth chimes (no external files)
+    let audioCtx = null;
+    function playChime(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const notes = type === 'levelup' ? [523.25, 659.25, 783.99, 1046.5]
+                    : type === 'boss'    ? [392.0, 523.25, 659.25, 783.99, 1046.5]
+                    : type === 'buy'     ? [659.25, 880.0]
+                    : [523.25, 659.25];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'levelup' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.08, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    // Floating Toast
+    function showToast(text, colorVar) {
+      const layer = document.getElementById('toastLayer');
+      const el = document.createElement('div');
+      el.className = 'float-toast fixed left-1/2 top-24 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg border border-[var(--border)] bg-[var(--card)]';
+      el.style.color = colorVar ? `var(${colorVar})` : 'var(--primary)';
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1400);
+    }
+
+    // Confetti Canvas Celebration
+    function launchConfetti(count = 70) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cs = getComputedStyle(document.documentElement);
+      const colors = [
+        cs.getPropertyValue('--chart-1').trim() || '#38bdf8',
+        cs.getPropertyValue('--chart-2').trim() || '#a78bfa',
+        cs.getPropertyValue('--chart-3').trim() || '#34d399',
+        cs.getPropertyValue('--chart-4').trim() || '#fbbf24',
+        cs.getPropertyValue('--primary').trim() || '#6366f1'
+      ];
+      const particles = Array.from({ length: count }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.22,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 9 - 3,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        life: 80 + Math.random() * 35
+      }));
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.life--;
+          p.vy += 0.28;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / 100);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (alive && frame < 140) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function addLog(text) {
+      state.log.unshift({ ts: Date.now(), text });
+      if (state.log.length > 40) state.log = state.log.slice(0, 40);
+    }
+
+    function checkStreak() {
+      const today = todayStr();
+      if (state.lastActiveDate === today) return;
+      const prev = new Date(state.lastActiveDate + 'T00:00:00');
+      const cur = new Date(today + 'T00:00:00');
+      const diffDays = Math.round((cur - prev) / 86400000);
+      if (diffDays === 1) state.streak += 1;
+      else if (diffDays > 1) state.streak = 1;
+      state.lastActiveDate = today;
+    }
+
+    function grantRewards({ xp = 0, gold = 0, pillar = null, statGain = 0, bossDmg = 0, reason = '' }) {
+      checkStreak();
+      let finalXp = xp;
+      let usedBuff = false;
+      if (state.xpBuffCharges > 0 && xp > 0) {
+        finalXp = xp * 2;
+        bossDmg = bossDmg * 2;
+        state.xpBuffCharges -= 1;
+        usedBuff = true;
+      }
+
+      state.xp += finalXp;
+      state.gold += gold;
+      if (pillar && state.pillars[pillar] != null) {
+        state.pillars[pillar] += statGain;
+      }
+
+      let leveled = false;
+      while (state.xp >= xpNeeded(state.level)) {
+        state.xp -= xpNeeded(state.level);
+        state.level += 1;
+        state.gold += 50;
+        leveled = true;
+        addLog(`🎉 LEVEL UP! Reached Level ${state.level} (+50 bonus Gold).`);
+      }
+
+      if (bossDmg > 0) {
+        state.boss.hp = Math.max(0, state.boss.hp - bossDmg);
+        if (state.boss.hp === 0) {
+          const b = BOSSES[state.boss.id] || BOSSES.hydra;
+          state.stats.bossesSlain += 1;
+          state.gold += b.rewardGold;
+          state.xp += b.rewardXp;
+          state.boss.hp = b.maxHp;
+          addLog(`👑 Slain ${b.name}! Earned +${b.rewardXp} XP & +${b.rewardGold} Gold chest.`);
+          showToast(`👑 Boss Slain! +${b.rewardGold}g Chest!`, '--warning');
+          playChime('boss');
+          launchConfetti(95);
+        }
+      }
+
+      // Check achievements
+      ACHIEVEMENTS.forEach(a => {
+        if (!state.unlockedBadges.includes(a.id) && a.check(state)) {
+          state.unlockedBadges.push(a.id);
+          addLog(`🏅 Unlocked Badge: ${a.title}`);
+        }
+      });
+
+      if (reason) addLog(`${reason} (+${finalXp} XP, +${gold}g${usedBuff ? ', 2× buff!' : ''})`);
+
+      if (leveled) {
+        showToast(`LEVEL UP → LV ${state.level}! (+50g)`, '--success');
+        playChime('levelup');
+        launchConfetti(90);
+      } else {
+        showToast(`+${finalXp} XP  +${gold}g${usedBuff ? ' (2×!)' : ''}`, '--success');
+        playChime('complete');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function completeQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q || q.completed) return;
+      q.completed = true;
+      q.completedAt = Date.now();
+      state.stats.totalCompleted += 1;
+      const d = DIFFICULTIES[q.diff] || DIFFICULTIES.common;
+      grantRewards({
+        xp: d.xp,
+        gold: d.gold,
+        pillar: q.pillar,
+        statGain: d.statGain,
+        bossDmg: d.xp,
+        reason: `Completed "${q.title}"`
+      });
+    }
+
+    function reopenQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q || !q.completed) return;
+      q.completed = false;
+      saveState();
+      renderAll();
+    }
+
+    function deleteQuest(id) {
+      state.quests = state.quests.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function createQuest({ title, pillar, diff, type, note }) {
+      const q = {
+        id: uid('q'),
+        title: title.trim(),
+        pillar: PILLARS[pillar] ? pillar : 'academics',
+        diff: DIFFICULTIES[diff] ? diff : 'common',
+        type: type || 'Side Quest',
+        note: (note || '').trim(),
+        completed: false,
+        createdAt: Date.now()
+      };
+      state.quests.unshift(q);
+      addLog(`Added quest: "${q.title}"`);
+      saveState();
+      showToast('Quest Added to Board!', '--primary');
+      renderAll();
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderHeader() {
+      const req = xpNeeded(state.level);
+      const pct = Math.min(100, Math.round((state.xp / req) * 100));
+      document.getElementById('hdrLevelBadge').textContent = `LV ${state.level}`;
+      document.getElementById('hdrClassBadge').textContent = `• ${state.playerClass}`;
+      document.getElementById('hdrXpBar').style.width = `${pct}%`;
+      document.getElementById('hdrXpText').textContent = `${state.xp} / ${req} XP`;
+      document.getElementById('hdrGold').textContent = state.gold;
+      document.getElementById('hdrStreak').textContent = `${state.streak}d`;
+      document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+      const activeCount = state.quests.filter(q => !q.completed).length;
+      document.getElementById('navQuestCount').textContent = activeCount;
+
+      // Clean geometric SVG emblem avatar
+      document.getElementById('headerAvatar').innerHTML = `
+        <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none">
+          <path d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z" stroke="var(--primary)" stroke-width="2.2" fill="color-mix(in srgb, var(--primary) 20%, transparent)" />
+          <path d="M18 10L23.5 18L18 26L12.5 18L18 10Z" fill="var(--primary)" />
+        </svg>`;
+    }
+
+    function renderRadarChart() {
+      const vals = [
+        { key: 'exercise',  label: 'STR', val: state.pillars.exercise },
+        { key: 'academics', label: 'INT', val: state.pillars.academics },
+        { key: 'jobs',      label: 'CAR', val: state.pillars.jobs },
+        { key: 'college',   label: 'WIS', val: state.pillars.college }
+      ];
+      const maxVal = Math.max(40, ...vals.map(v => v.val + 10));
+      const cx = 115, cy = 105, r = 72;
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+      const gridPolys = [0.25, 0.5, 0.75, 1].map(f => {
+        const pts = angles.map(a => `${(cx + Math.cos(a) * r * f).toFixed(1)},${(cy + Math.sin(a) * r * f).toFixed(1)}`).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+      }).join('');
+
+      const axes = angles.map(a =>
+        `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * r).toFixed(1)}" y2="${(cy + Math.sin(a) * r).toFixed(1)}" stroke="var(--card-border)" stroke-width="1" />`
+      ).join('');
+
+      const dataPts = vals.map((v, i) => {
+        const norm = Math.max(0.12, Math.min(1, v.val / maxVal));
+        return `${(cx + Math.cos(angles[i]) * r * norm).toFixed(1)},${(cy + Math.sin(angles[i]) * r * norm).toFixed(1)}`;
+      }).join(' ');
+
+      const dots = vals.map((v, i) => {
+        const norm = Math.max(0.12, Math.min(1, v.val / maxVal));
+        const x = (cx + Math.cos(angles[i]) * r * norm).toFixed(1);
+        const y = (cy + Math.sin(angles[i]) * r * norm).toFixed(1);
+        return `<circle cx="${x}" cy="${y}" r="4.5" fill="var(${PILLARS[v.key].colorVar})" stroke="var(--card)" stroke-width="1.5" />`;
+      }).join('');
+
+      const labels = [
+        { x: cx, y: cy - r - 12, anchor: 'middle', text: `STR ${vals[0].val}` },
+        { x: cx + r + 10, y: cy + 4, anchor: 'start', text: `INT ${vals[1].val}` },
+        { x: cx, y: cy + r + 20, anchor: 'middle', text: `CAR ${vals[2].val}` },
+        { x: cx - r - 10, y: cy + 4, anchor: 'end', text: `WIS ${vals[3].val}` }
+      ].map(l => `<text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}" font-size="12" font-weight="600" fill="var(--foreground)">${l.text}</text>`).join('');
+
+      document.getElementById('radarChartContainer').innerHTML = `
+        <svg viewBox="0 0 230 212" class="w-full h-auto" role="img" aria-label="Player Attribute Radar Chart">
+          ${gridPolys}
+          ${axes}
+          <polygon points="${dataPts}" fill="color-mix(in srgb, var(--primary) 24%, transparent)" stroke="var(--primary)" stroke-width="2" />
+          ${dots}
+          ${labels}
+        </svg>`;
+    }
+
+    function renderCommand() {
+      document.getElementById('cmdHeroGreeting').textContent = `Welcome back, ${state.playerName}!`;
+      const buffBanner = document.getElementById('buffBanner');
+      if (state.xpBuffCharges > 0) {
+        buffBanner.classList.remove('hidden');
+        document.getElementById('buffCount').textContent = state.xpBuffCharges;
+      } else {
+        buffBanner.classList.add('hidden');
+      }
+
+      renderRadarChart();
+
+      // Pillar stat bars
+      const maxStat = Math.max(50, ...Object.values(state.pillars));
+      document.getElementById('pillarStatBars').innerHTML = Object.entries(PILLARS).map(([k, p]) => {
+        const v = state.pillars[k] || 0;
+        const pct = Math.min(100, Math.round((v / maxStat) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span>${p.icon} ${p.label} <span class="text-[var(--muted-foreground)]">(${p.stat})</span></span>
+              <span class="font-mono tabular-nums">${v}</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(${p.colorVar}) 16%, transparent);">
+              <div class="h-full bar-fill rounded-full" style="width:${pct}%; background: var(${p.colorVar});"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('statTotalDone').textContent = state.stats.totalCompleted;
+      document.getElementById('statActiveCount').textContent = state.quests.filter(q => !q.completed).length;
+      document.getElementById('statFocusMins').textContent = state.stats.focusMinutes;
+      document.getElementById('statBossesSlain').textContent = state.stats.bossesSlain;
+
+      // Boss card
+      const b = BOSSES[state.boss.id] || BOSSES.hydra;
+      document.getElementById('bossSelect').value = state.boss.id;
+      document.getElementById('bossName').textContent = b.name;
+      document.getElementById('bossEmblem').textContent = b.icon;
+      document.getElementById('bossDesc').textContent = b.desc;
+      document.getElementById('bossHpText').textContent = `${state.boss.hp} / ${b.maxHp}`;
+      document.getElementById('bossHpBar').style.width = `${Math.round((state.boss.hp / b.maxHp) * 100)}%`;
+
+      // Oracle tip
+      const tip = TIPS_DB[state.oracleIndex % TIPS_DB.length];
+      const p = PILLARS[tip.pillar];
+      const badge = document.getElementById('oraclePillarBadge');
+      badge.textContent = `${p.icon} ${p.label}`;
+      badge.className = `text-xs px-2 py-0.5 rounded-full border font-medium ${p.cls}`;
+      document.getElementById('oracleTitle').textContent = tip.title;
+      document.getElementById('oracleBody').textContent = tip.body;
+
+      // Priority quests (top 4 active)
+      const active = state.quests.filter(q => !q.completed).slice(0, 4);
+      const listEl = document.getElementById('cmdPriorityList');
+      if (active.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full card-subtle rounded-xl p-5 text-center text-xs text-[var(--muted-foreground)]">All quests cleared! Create a new quest or grab one from the Tips Vault.</div>`;
+      } else {
+        listEl.innerHTML = active.map(q => questCardHtml(q)).join('');
+      }
+    }
+
+    function questCardHtml(q) {
+      const p = PILLARS[q.pillar] || PILLARS.academics;
+      const d = DIFFICULTIES[q.diff] || DIFFICULTIES.common;
+      return `
+        <div class="card-subtle rounded-xl p-3.5 flex items-start justify-between gap-3 transition ${q.completed ? 'opacity-65' : ''}">
+          <div class="flex items-start gap-2.5 min-w-0 flex-1">
+            <button type="button" data-action="${q.completed ? 'reopen' : 'complete'}" data-id="${escapeHtml(q.id)}"
+              class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition"
+              style="border-color: ${q.completed ? 'var(--success)' : 'var(--border)'}; background: ${q.completed ? 'var(--success)' : 'transparent'}; color: ${q.completed ? 'var(--primary-foreground)' : 'transparent'};"
+              title="${q.completed ? 'Reopen quest' : 'Complete quest'}">✓</button>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-semibold ${q.completed ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(q.title)}</span>
+              </div>
+              ${q.note ? `<p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(q.note)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span class="text-xs px-2 py-0.5 rounded-full border ${p.cls} font-medium">${p.icon} ${p.label}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${d.cls}">${d.label}</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">+${d.xp} XP · +${d.gold}g</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-action="delete" data-id="${escapeHtml(q.id)}" class="text-xs text-[var(--muted-foreground)] hover:opacity-100 opacity-60 px-1.5 py-0.5 shrink-0" title="Delete quest">✕</button>
+        </div>`;
+    }
+
+    function renderQuests() {
+      const search = (document.getElementById('questSearch').value || '').toLowerCase();
+      const pf = document.getElementById('questFilterPillar').value;
+      const sf = document.getElementById('questFilterStatus').value;
+
+      const filtered = state.quests.filter(q => {
+        if (pf !== 'all' && q.pillar !== pf) return false;
+        if (sf === 'active' && q.completed) return false;
+        if (sf === 'completed' && !q.completed) return false;
+        if (search && !(q.title + ' ' + q.note).toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      const el = document.getElementById('questBoardList');
+      if (filtered.length === 0) {
+        el.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-[var(--muted-foreground)]">No quests match your filter.</div>`;
+      } else {
+        el.innerHTML = filtered.map(questCardHtml).join('');
+      }
+    }
+
+    function renderTips() {
+      document.getElementById('savedTipsCount').textContent = state.savedTips.length;
+      const q = (document.getElementById('tipSearch').value || '').toLowerCase();
+      const filtered = TIPS_DB.filter(t => {
+        if (showOnlySavedTips && !state.savedTips.includes(t.id)) return false;
+        if (tipFilter !== 'all' && t.pillar !== tipFilter) return false;
+        if (q && !(t.title + ' ' + t.body + ' ' + t.why + ' ' + t.impact).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('tipsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-6 text-center text-xs text-[var(--muted-foreground)]">No tips found for that filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const p = PILLARS[t.pillar];
+        const saved = state.savedTips.includes(t.id);
+        return `
+          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs px-2 py-0.5 rounded-full border font-medium ${p.cls}">${p.icon} ${p.label}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full card-subtle text-[var(--muted-foreground)] font-medium">${escapeHtml(t.impact)}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold">${escapeHtml(t.title)}</h3>
+              <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed opacity-90">${escapeHtml(t.body)}</p>
+              <p class="text-xs text-[var(--muted-foreground)] italic">Why it works: ${escapeHtml(t.why)}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--card-border)]">
+              <button type="button" data-tip-save="${t.id}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                ${saved ? '★ Saved' : '☆ Save'}
+              </button>
+              <button type="button" data-tip-quest="${t.id}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                + Turn into Quest
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCollege() {
+      const c = state.college;
+      document.getElementById('colName').value = c.name || '';
+      document.getElementById('colMajor').value = c.major || '';
+      document.getElementById('colSemester').value = c.semester || '';
+      document.getElementById('colGpa').value = c.gpa || '';
+      document.getElementById('colCreditsDone').value = c.creditsDone || 0;
+      document.getElementById('colCreditsTotal').value = c.creditsTotal || 160;
+      document.getElementById('colNotes').value = c.notes || '';
+
+      const pct = c.creditsTotal > 0 ? Math.min(100, Math.round((c.creditsDone / c.creditsTotal) * 100)) : 0;
+      document.getElementById('colProgressPct').textContent = `${pct}% (${c.creditsDone}/${c.creditsTotal} cr)`;
+      document.getElementById('colProgressBar').style.width = `${pct}%`;
+
+      const list = document.getElementById('deadlineList');
+      if (!c.deadlines || c.deadlines.length === 0) {
+        list.innerHTML = `<div class="card-subtle rounded-xl p-4 text-center text-xs text-[var(--muted-foreground)]">No deadlines tracked yet. Add your first college milestone above!</div>`;
+      } else {
+        const sorted = [...c.deadlines].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
+        list.innerHTML = sorted.map(dl => `
+          <div class="card-subtle rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 ${dl.done ? 'opacity-60' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" data-dl-toggle="${escapeHtml(dl.id)}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
+                style="border-color: ${dl.done ? 'var(--success)' : 'var(--border)'}; background: ${dl.done ? 'var(--success)' : 'transparent'}; color: ${dl.done ? 'var(--primary-foreground)' : 'transparent'};">✓</button>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-medium truncate ${dl.done ? 'line-through' : ''}">${escapeHtml(dl.title)}</div>
+                <div class="text-xs font-mono text-[var(--muted-foreground)]">Due: ${escapeHtml(dl.date)}</div>
+              </div>
+            </div>
+            <button type="button" data-dl-del="${escapeHtml(dl.id)}" class="text-xs text-[var(--muted-foreground)] hover:opacity-100 opacity-60 px-1.5">✕</button>
+          </div>`).join('');
+      }
+    }
+
+    function renderRewards() {
+      document.getElementById('shopGoldBalance').textContent = state.gold;
+      document.getElementById('rewardsGrid').innerHTML = state.rewards.map(r => {
+        const canAfford = state.gold >= r.cost;
+        return `
+          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${escapeHtml(r.icon || '🎁')}</span>
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full card-subtle">🪙 ${r.cost}</span>
+              </div>
+              <h3 class="text-sm font-bold">${escapeHtml(r.title)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(r.desc || 'Custom real-life reward')}</p>
+            </div>
+            <button type="button" data-buy-reward="${escapeHtml(r.id)}" ${canAfford ? '' : 'disabled'}
+              class="w-full py-2 rounded-lg text-xs font-semibold transition ${canAfford ? 'btn-primary' : 'card-subtle opacity-50 cursor-not-allowed'}">
+              ${canAfford ? (r.type === 'buff' ? 'Buy & Activate' : 'Redeem Reward') : 'Need More Gold'}
+            </button>
+          </div>`;
+      }).join('');
+
+      document.getElementById('badgeProgressText').textContent = `${state.unlockedBadges.length} / ${ACHIEVEMENTS.length} unlocked`;
+      document.getElementById('achievementsGrid').innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = state.unlockedBadges.includes(a.id);
+        return `
+          <div class="rounded-xl p-3 text-center border ${unlocked ? 'card-surface' : 'card-subtle opacity-55'}">
+            <div class="text-2xl">${unlocked ? a.icon : '🔒'}</div>
+            <div class="text-xs font-bold mt-1">${escapeHtml(a.title)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(a.desc)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderProfile() {
+      document.getElementById('profName').value = state.playerName;
+      document.getElementById('profClass').value = state.playerClass;
+      document.getElementById('activityLog').innerHTML = state.log.map(item => {
+        const time = new Date(item.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="card-subtle rounded-lg px-3 py-2 text-xs flex items-start justify-between gap-3">
+            <span>${escapeHtml(item.text)}</span>
+            <span class="font-mono text-[var(--muted-foreground)] shrink-0">${time}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      if (currentTab === 'command') renderCommand();
+      else if (currentTab === 'quests') renderQuests();
+      else if (currentTab === 'tips') renderTips();
+      else if (currentTab === 'college') renderCollege();
+      else if (currentTab === 'rewards') renderRewards();
+      else if (currentTab === 'profile') renderProfile();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const active = document.getElementById('tab-' + tab);
+      if (active) active.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('active-tab', isActive);
+        btn.classList.toggle('inactive-tab', !isActive);
+      });
+      renderAll();
+    }
+
+    // ==================== FOCUS TIMER ====================
+    const RING_CIRC = 2 * Math.PI * 86;
+    let timerTotalSec = 25 * 60;
+    let timerRemainSec = 25 * 60;
+    let timerInterval = null;
+
+    function updateTimerUi() {
+      const m = Math.floor(timerRemainSec / 60).toString().padStart(2, '0');
+      const s = (timerRemainSec % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      const progress = timerTotalSec > 0 ? (1 - timerRemainSec / timerTotalSec) : 0;
+      document.getElementById('timerRing').style.strokeDashoffset = (RING_CIRC * progress).toFixed(2);
+    }
+
+    function finishFocusSession(minsCompleted) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerStartBtn').textContent = 'Start Session';
+      document.getElementById('timerStatusLabel').textContent = 'Session complete!';
+      const mins = Math.max(1, minsCompleted);
+      const pillar = document.getElementById('focusPillar').value;
+      state.stats.focusMinutes += mins;
+      grantRewards({
+        xp: mins * 2,
+        gold: mins,
+        pillar,
+        statGain: Math.max(2, Math.round(mins / 5)),
+        bossDmg: mins * 2,
+        reason: `Completed ${mins}m Focus Session`
+      });
+      timerRemainSec = timerTotalSec;
+      updateTimerUi();
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.body.addEventListener('click', e => {
+      const goBtn = e.target.closest('.go-tab-btn');
+      if (goBtn) { switchTab(goBtn.dataset.target); return; }
+
+      const jumpBtn = e.target.closest('.quick-tip-jump');
+      if (jumpBtn) {
+        tipFilter = jumpBtn.dataset.pillar;
+        showOnlySavedTips = false;
+        document.querySelectorAll('.tip-filter-btn').forEach(b => {
+          b.classList.toggle('active-tab', b.dataset.tipFilter === tipFilter);
+          b.classList.toggle('inactive-tab', b.dataset.tipFilter !== tipFilter);
+        });
+        switchTab('tips');
+        return;
+      }
+
+      const actBtn = e.target.closest('[data-action]');
+      if (actBtn) {
+        const { action, id } = actBtn.dataset;
+        if (action === 'complete') completeQuest(id);
+        else if (action === 'reopen') reopenQuest(id);
+        else if (action === 'delete') deleteQuest(id);
+        return;
+      }
+
+      const saveTipBtn = e.target.closest('[data-tip-save]');
+      if (saveTipBtn) {
+        const id = saveTipBtn.dataset.tipSave;
+        if (state.savedTips.includes(id)) state.savedTips = state.savedTips.filter(x => x !== id);
+        else state.savedTips.push(id);
+        saveState();
+        renderTips();
+        return;
+      }
+
+      const questTipBtn = e.target.closest('[data-tip-quest]');
+      if (questTipBtn) {
+        const tip = TIPS_DB.find(t => t.id === questTipBtn.dataset.tipQuest);
+        if (tip) createQuest({ title: tip.questTitle, pillar: tip.pillar, diff: 'rare', type: 'Side Quest', note: tip.title });
+        return;
+      }
+
+      const dlToggle = e.target.closest('[data-dl-toggle]');
+      if (dlToggle) {
+        const dl = state.college.deadlines.find(d => d.id === dlToggle.dataset.dlToggle);
+        if (dl) {
+          dl.done = !dl.done;
+          if (dl.done) grantRewards({ xp: 40, gold: 25, pillar: 'college', statGain: 6, bossDmg: 40, reason: `Completed deadline: "${dl.title}"` });
+          else { saveState(); renderCollege(); }
+        }
+        return;
+      }
+
+      const dlDel = e.target.closest('[data-dl-del]');
+      if (dlDel) {
+        state.college.deadlines = state.college.deadlines.filter(d => d.id !== dlDel.dataset.dlDel);
+        saveState();
+        renderCollege();
+        return;
+      }
+
+      const buyBtn = e.target.closest('[data-buy-reward]');
+      if (buyBtn) {
+        const r = state.rewards.find(x => x.id === buyBtn.dataset.buyReward);
+        if (r && state.gold >= r.cost) {
+          state.gold -= r.cost;
+          if (r.type === 'buff') {
+            state.xpBuffCharges += 3;
+            addLog(`🧪 Activated ${r.title} (next 3 quests give 2× XP & Boss DMG!)`);
+            showToast('2× XP Elixir Activated!', '--warning');
+          } else {
+            addLog(`🎁 Redeemed reward: ${r.title}`);
+            showToast(`Redeemed: ${r.title}!`, '--success');
+            launchConfetti(40);
+          }
+          playChime('buy');
+          saveState();
+          renderAll();
+        }
+      }
+    });
+
+    // Sound toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderHeader();
+    });
+
+    // Boss switch
+    document.getElementById('bossSelect').addEventListener('change', e => {
+      const b = BOSSES[e.target.value];
+      if (!b) return;
+      state.boss = { id: e.target.value, hp: b.maxHp, maxHp: b.maxHp };
+      saveState();
+      renderCommand();
+    });
+
+    // Oracle controls
+    document.getElementById('oracleNextBtn').addEventListener('click', () => {
+      state.oracleIndex = (state.oracleIndex + 1) % TIPS_DB.length;
+      saveState();
+      renderCommand();
+    });
+    document.getElementById('oracleAcceptBtn').addEventListener('click', () => {
+      const tip = TIPS_DB[state.oracleIndex % TIPS_DB.length];
+      createQuest({ title: tip.questTitle, pillar: tip.pillar, diff: 'rare', type: 'Daily', note: `From Tip: ${tip.title}` });
+      state.oracleIndex = (state.oracleIndex + 1) % TIPS_DB.length;
+      saveState();
+      renderCommand();
+    });
+
+    // Quest Modal
+    const modal = document.getElementById('questModal');
+    function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); document.getElementById('qTitleInput').focus(); }
+    function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); document.getElementById('createQuestForm').reset(); }
+
+    document.getElementById('openQuickAddBtn').addEventListener('click', openModal);
+    document.getElementById('questTabAddBtn').addEventListener('click', openModal);
+    document.getElementById('closeQuestModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelQuestBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('createQuestForm').addEventListener('submit', e => {
+      e.preventDefault();
+      createQuest({
+        title: document.getElementById('qTitleInput').value,
+        pillar: document.getElementById('qPillarInput').value,
+        diff: document.getElementById('qDiffInput').value,
+        type: document.getElementById('qTypeInput').value,
+        note: document.getElementById('qNoteInput').value
+      });
+      closeModal();
+    });
+
+    // Quest filters
+    document.getElementById('questSearch').addEventListener('input', renderQuests);
+    document.getElementById('questFilterPillar').addEventListener('change', renderQuests);
+    document.getElementById('questFilterStatus').addEventListener('change', renderQuests);
+
+    // Tip filters
+    document.querySelectorAll('.tip-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tipFilter = btn.dataset.tipFilter;
+        document.querySelectorAll('.tip-filter-btn').forEach(b => {
+          b.classList.toggle('active-tab', b === btn);
+          b.classList.toggle('inactive-tab', b !== btn);
+        });
+        renderTips();
+      });
+    });
+    document.getElementById('tipSearch').addEventListener('input', renderTips);
+    document.getElementById('toggleSavedTipsBtn').addEventListener('click', () => {
+      showOnlySavedTips = !showOnlySavedTips;
+      document.getElementById('toggleSavedTipsBtn').classList.toggle('active-tab', showOnlySavedTips);
+      renderTips();
+    });
+
+    // College profile save & deadlines
+    document.getElementById('saveCollegeBtn').addEventListener('click', () => {
+      state.college.name = document.getElementById('colName').value.trim();
+      state.college.major = document.getElementById('colMajor').value.trim();
+      state.college.semester = document.getElementById('colSemester').value.trim();
+      state.college.gpa = document.getElementById('colGpa').value.trim();
+      state.college.creditsDone = Math.max(0, Number(document.getElementById('colCreditsDone').value) || 0);
+      state.college.creditsTotal = Math.max(1, Number(document.getElementById('colCreditsTotal').value) || 160);
+      state.college.notes = document.getElementById('colNotes').value;
+      grantRewards({ xp: 15, gold: 10, pillar: 'college', statGain: 3, bossDmg: 15, reason: 'Updated College Hub details' });
+    });
+
+    document.getElementById('deadlineForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('dlTitle').value.trim();
+      const date = document.getElementById('dlDate').value;
+      if (!title || !date) return;
+      state.college.deadlines.push({ id: uid('dl'), title, date, done: false });
+      document.getElementById('deadlineForm').reset();
+      saveState();
+      renderCollege();
+      showToast('Deadline Added!', '--chart-4');
+    });
+
+    // Focus Timer Controls
+    document.querySelectorAll('.focus-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (timerInterval) return;
+        const mins = Number(btn.dataset.mins);
+        timerTotalSec = mins * 60;
+        timerRemainSec = timerTotalSec;
+        document.querySelectorAll('.focus-preset').forEach(b => {
+          b.classList.toggle('active-tab', b === btn);
+          b.classList.toggle('btn-secondary', b !== btn);
+        });
+        document.getElementById('timerStatusLabel').textContent = 'Ready to begin';
+        updateTimerUi();
+      });
+    });
+
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerStartBtn').textContent = 'Resume';
+        document.getElementById('timerStatusLabel').textContent = 'Paused';
+      } else {
+        document.getElementById('timerStartBtn').textContent = 'Pause';
+        document.getElementById('timerStatusLabel').textContent = 'In deep focus...';
+        timerInterval = setInterval(() => {
+          timerRemainSec--;
+          updateTimerUi();
+          if (timerRemainSec <= 0) finishFocusSession(Math.round(timerTotalSec / 60));
+        }, 1000);
+      }
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemainSec = timerTotalSec;
+      document.getElementById('timerStartBtn').textContent = 'Start Session';
+      document.getElementById('timerStatusLabel').textContent = 'Ready to begin';
+      updateTimerUi();
+    });
+
+    document.getElementById('timerCompleteDemoBtn').addEventListener('click', () => {
+      const elapsedMins = Math.max(1, Math.round((timerTotalSec - timerRemainSec) / 60));
+      finishFocusSession(elapsedMins);
+    });
+
+    // Custom Reward
+    document.getElementById('customRewardForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('rewTitle').value.trim();
+      const cost = Math.max(10, Number(document.getElementById('rewCost').value) || 100);
+      if (!title) return;
+      state.rewards.push({ id: uid('r'), title, desc: 'Your custom real-life reward', cost, icon: '🌟', type: 'real' });
+      document.getElementById('customRewardForm').reset();
+      saveState();
+      renderRewards();
+      showToast('Custom Reward Added!', '--primary');
+    });
+
+    // Profile Save / Export / Import / Reset
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      state.playerName = document.getElementById('profName').value.trim() || 'Explorer';
+      state.playerClass = document.getElementById('profClass').value;
+      saveState();
+      renderAll();
+      showToast('Hero Profile Updated!', '--primary');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lifequest-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === 'object' && Array.isArray(parsed.quests)) {
+            state = { ...defaultState(), ...parsed };
+            saveState();
+            renderAll();
+            showToast('Backup Restored!', '--success');
+          } else {
+            showToast('Invalid backup file', '--error');
+          }
+        } catch (err) {
+          showToast('Could not read file', '--error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Reset all LifeQuest OS progress, quests, and college details?')) return;
+      state = defaultState();
+      saveState();
+      renderAll();
+      showToast('Adventure Reset', '--warning');
+    });
+
+    // Theme-change safe canvas/render sync
+    window.addEventListener('themechange', renderAll);
+
+    // Boot
+    updateTimerUi();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
