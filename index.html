@@ -215,6 +215,7 @@
         <button data-tab="campaign" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🏰 Levels <span id="navStageBadge" class="ml-1 opacity-80 font-mono">1/25</span></button>
         <button data-tab="quests" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">📜 Quests <span id="navQuestCount" class="ml-1 opacity-80 font-mono">0</span></button>
         <button data-tab="tips" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">💡 Tips Vault</button>
+        <button data-tab="spark" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🔥 Spark</button>
         <button data-tab="college" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎓 College Hub</button>
         <button data-tab="focus" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⏱️ Focus Arena</button>
         <button data-tab="rewards" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎁 Rewards</button>
@@ -456,6 +457,73 @@
       </div>
 
       <div id="tipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3B: SPARK & FREE ADVICE ==================== -->
+    <section id="tab-spark" class="tab-panel hidden space-y-4 pop-in">
+      <!-- Hero Wake-Up Call Spotlight -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4" style="border-color: color-mix(in srgb, var(--warning) 45%, var(--border));">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1.5 max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning);">🔥 Daily Wake-Up Call</span>
+            <h1 id="sparkHeroQuote" class="text-lg sm:text-2xl font-bold leading-snug pt-1">You don't need more motivation. You need 5 minutes of starting before your excuses wake up.</h1>
+            <p id="sparkHeroSub" class="text-xs sm:text-sm text-[var(--muted-foreground)]">Every hour spent scrolling feeds someone else's algorithm. One focused hour builds your actual future.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="sparkNextBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">Next Spark ↻</button>
+            <button id="sparkCopyHeroBtn" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold">Copy</button>
+          </div>
+        </div>
+
+        <!-- Instant "I Choose Work" Pledge -->
+        <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Resisting:</span>
+            <select id="pledgeDistraction" class="px-2.5 py-1.5 rounded-lg text-xs card-subtle bg-[var(--card)] text-[var(--foreground)]">
+              <option value="Reels / Shorts / TikTok">📱 Reels / Shorts / TikTok</option>
+              <option value="YouTube rabbit hole">▶️ YouTube rabbit hole</option>
+              <option value="Random gaming">🎮 Random gaming</option>
+              <option value="Overthinking & scrolling">🌀 Overthinking & scrolling</option>
+              <option value="Snoozing / laying in bed">😴 Snoozing / laying in bed</option>
+              <option value="Comparing myself to others">🪞 Comparing myself to others</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">Wins today: <strong id="sparkWinsCount" class="text-[var(--foreground)]">0</strong></span>
+            <button id="sparkPledgeBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold transition">⚡ I Choose Work (+20 XP)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stop Wasting Time -> Do This Instead -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">Stop Wasting Time → Do This Instead</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Feeling tempted? Pick your distraction trap below and turn the urge into a real quest immediately.</p>
+        </div>
+        <div id="swapGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Free Real-Talk Advice Wall -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Free Real-Talk Advice Wall</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Honest reminders to keep you locked in, disciplined, and proud of your work.</p>
+          </div>
+          <button id="toggleSavedAdviceBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold">⭐ Saved (<span id="savedAdviceCount">0</span>)</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-advice-filter="all" class="advice-filter-btn active-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">All Advice</button>
+          <button data-advice-filter="Discipline" class="advice-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">⚔️ Discipline</button>
+          <button data-advice-filter="Anti-Waste" class="advice-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🚫 Anti-Waste</button>
+          <button data-advice-filter="Mindset" class="advice-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🧠 Mindset</button>
+          <button data-advice-filter="Focus" class="advice-filter-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">🎯 Focus</button>
+        </div>
+
+        <div id="adviceGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: COLLEGE HUB ==================== -->
@@ -849,6 +917,41 @@
       { id: 'cl7', pillar: 'college', title: 'Central Document Vault', impact: 'Admin', body: 'Keep scanned copies of admit card, ID, marksheets, resume, and fee receipts in a clearly named cloud folder for instant access.', why: 'Saves hours of panic before internships, exams, and visas.', questTitle: 'Organize key college docs into 1 folder' }
     ];
 
+    const SPARK_QUOTES = [
+      { quote: "You don't need more motivation. You need 5 minutes of starting before your excuses wake up.", sub: "Every hour spent scrolling feeds someone else's algorithm. One focused hour builds your actual future." },
+      { quote: "The version of you 6 months from now is begging you to stop trading real effort for cheap dopamine.", sub: "Today's boring reps are tomorrow's unfair advantage." },
+      { quote: "Nobody is coming to rescue your grades, your body, or your career—and that's great news, because you own the wheel.", sub: "Small daily discipline beats rare bursts of panic." },
+      { quote: "If you have 20 minutes to scroll, you have 20 minutes to move closer to the life you keep talking about.", sub: "Start ugly. Improve later. Just don't stay at zero." },
+      { quote: "Comfort feels amazing right now and terrible later. Effort feels tough right now and amazing later.", sub: "Choose which pain you'd rather carry tonight." },
+      { quote: "Your attention is the most expensive thing you own. Stop handing it out for free.", sub: "Put the phone in another room and reclaim your brain." }
+    ];
+
+    const TIME_SWAPS = [
+      { id: 'sw1', icon: '📱', trap: '30m of Reels / Shorts', action: 'Do 15 push-ups + 10m focused reading', pillar: 'exercise', quest: 'Skip Reels: 15 push-ups & 10m reading' },
+      { id: 'sw2', icon: '🌀', trap: 'Overthinking & planning', action: 'Write 1 messy draft or solve 1 easy problem', pillar: 'academics', quest: 'Break overthinking: finish 1 tiny task' },
+      { id: 'sw3', icon: '🪞', trap: 'Comparing yourself online', action: 'Improve 1 line of your own resume/project', pillar: 'jobs', quest: 'Upgrade 1 piece of my own portfolio' },
+      { id: 'sw4', icon: '▶️', trap: 'Random video binge', action: 'Watch 1 tutorial & build/notes alongside it', pillar: 'academics', quest: 'Active learning: take notes on 1 topic' }
+    ];
+
+    const ADVICE_DB = [
+      { id: 'ad1', cat: 'Discipline', title: 'Action Comes Before Motivation', body: 'Waiting until you "feel like it" is how weeks disappear. Start the task for just 2 minutes—your brain builds energy after you begin, not before.', action: 'Start my hardest task for 2 minutes', pillar: 'academics' },
+      { id: 'ad2', cat: 'Discipline', title: 'Win the First Hour', body: 'Don’t hand your morning to notifications, news, or reels. Drink water, move your body, and knock out 1 meaningful quest before checking feeds.', action: 'Keep first hour tomorrow scroll-free', pillar: 'exercise' },
+      { id: 'ad3', cat: 'Discipline', title: 'Never Have a Zero Day', body: 'Exhausted? Don’t quit the streak. Read 1 page, do 10 squats, or write 2 lines of code. Keeping the identity alive matters more than hero days.', action: 'Do 1 tiny win to protect my streak', pillar: 'exercise' },
+      { id: 'ad4', cat: 'Discipline', title: 'Mood Is a Terrible Boss', body: 'Discipline means doing what you promised yourself even when the mood isn’t there. Earn self-respect by keeping tiny promises daily.', action: 'Keep 1 promise I made to myself today', pillar: 'college' },
+      { id: 'ad5', cat: 'Anti-Waste', title: 'Treat Hours Like Cash', body: 'If someone asked for ₹1,000 for nothing, you’d say no. Yet people hand 3 hours a day to apps that give nothing back. Audit your screen time tonight.', action: 'Check screen time & cut 1 wasted app', pillar: 'college' },
+      { id: 'ad6', cat: 'Anti-Waste', title: 'Environment Beats Willpower', body: 'Don’t fight temptation every 5 minutes. Log out, turn off non-human notifications, and keep your phone physically out of arm’s reach while working.', action: 'Study 25m with phone in another room', pillar: 'academics' },
+      { id: 'ad7', cat: 'Anti-Waste', title: 'Spot Fake Productivity', body: 'Color-coding notes, reorganizing playlists, and binge-watching "how to study" videos feel productive—but they avoid real work. Measure output, not busyness.', action: 'Replace planning with 25m of real output', pillar: 'jobs' },
+      { id: 'ad8', cat: 'Anti-Waste', title: 'Entertainment Is Better Earned', body: 'Relaxing hits 10× harder after a finished quest than when you’re hiding from a deadline. Finish the work first, then enjoy guilt-free.', action: 'Finish 1 priority quest before relaxing', pillar: 'college' },
+      { id: 'ad9', cat: 'Mindset', title: 'The 5-Year Regret Test', body: 'Ask yourself: "Will I be proud of spending the next 2 hours like this?" If the answer is no, close the tab and pivot right now.', action: 'Do 1 thing future-me will thank me for', pillar: 'jobs' },
+      { id: 'ad10', cat: 'Mindset', title: 'You Are Your Habits', body: 'Dreams don’t show up on your resume or physique—your daily repeats do. Fall in love with the boring daily reps nobody claps for.', action: 'Complete 1 boring high-value daily rep', pillar: 'exercise' },
+      { id: 'ad11', cat: 'Mindset', title: 'Embarrassment Is the Entry Fee', body: 'Your first project, first cold message, and first workout will feel awkward. People who win just push through the awkward stage faster.', action: 'Ship/send 1 imperfect thing today', pillar: 'jobs' },
+      { id: 'ad12', cat: 'Mindset', title: 'Compare Down the Timeline', body: 'Never compare your Chapter 2 to someone else’s Chapter 18. Compare yourself only to who you were last month—and aim 1% higher.', action: 'Write 1 win I improved from last month', pillar: 'college' },
+      { id: 'ad13', cat: 'Focus', title: 'One Target Per Session', body: 'Trying to study, reply to texts, and plan dinner at once cuts your IQ and stretches a 30-minute job into 3 hours. Pick ONE target and finish it.', action: 'Pick 1 target for a 25m Focus Sprint', pillar: 'academics' },
+      { id: 'ad14', cat: 'Focus', title: 'Start Ugly, Edit Later', body: 'A rough draft you finish beats a masterpiece stuck in your head. Get something on paper fast, then sharpen it.', action: 'Create a rough draft without editing', pillar: 'jobs' },
+      { id: 'ad15', cat: 'Focus', title: 'Protect Your Energy, Not Just Time', body: 'A tired 3-hour grind loses to a rested 45-minute sprint. Sleep, water, and short walks are performance multipliers, not luxuries.', action: 'Take a 10m walk & drink water before work', pillar: 'exercise' },
+      { id: 'ad16', cat: 'Focus', title: 'Close Every Open Loop', body: 'Half-finished tasks drain background mental RAM. Either schedule it, delete it, or knock it out right now so your mind stays sharp.', action: 'Clear 1 annoying unfinished open loop', pillar: 'college' }
+    ];
+
     const DEFAULT_REWARDS = [
       { id: 'r1', title: 'Guilt-Free Gaming / Show Hour', desc: 'Unplug for 60 minutes with zero guilt.', cost: 80, icon: '🎮', type: 'real' },
       { id: 'r2', title: 'Favorite Coffee / Treat', desc: 'Enjoy a snack, chai, or smoothie you love.', cost: 110, icon: '☕', type: 'real' },
@@ -886,6 +989,10 @@
         stats: { totalCompleted: 0, focusMinutes: 0, bossesSlain: 0 },
         savedTips: [],
         oracleIndex: 0,
+        savedAdvice: [],
+        sparkIndex: 0,
+        sparkWinsToday: 0,
+        sparkWinsDate: todayStr(),
         unlockedBadges: [],
         college: {
           name: '',
@@ -941,7 +1048,9 @@
     let currentTab = 'command';
     let tipFilter = 'all';
     let realmFilter = 'all';
+    let adviceFilter = 'all';
     let showOnlySavedTips = false;
+    let showOnlySavedAdvice = false;
 
     function loadState() {
       try {
@@ -957,8 +1066,13 @@
           stats: { ...base.stats, ...(parsed.stats || {}) },
           college: { ...base.college, ...(parsed.college || {}) },
           defeatedBosses: Array.isArray(parsed.defeatedBosses) ? parsed.defeatedBosses : [],
-          unlockedStage: Math.max(1, Number(parsed.unlockedStage) || 1)
+          unlockedStage: Math.max(1, Number(parsed.unlockedStage) || 1),
+          savedAdvice: Array.isArray(parsed.savedAdvice) ? parsed.savedAdvice : []
         };
+        if (merged.sparkWinsDate !== todayStr()) {
+          merged.sparkWinsDate = todayStr();
+          merged.sparkWinsToday = 0;
+        }
         const activeBoss = BOSSES[merged.boss.id] || BOSS_LEVELS[0];
         merged.boss.id = activeBoss.id;
         merged.boss.maxHp = activeBoss.maxHp;
@@ -1641,12 +1755,72 @@
       }).join('');
     }
 
+    function renderSpark() {
+      const sq = SPARK_QUOTES[state.sparkIndex % SPARK_QUOTES.length];
+      document.getElementById('sparkHeroQuote').textContent = sq.quote;
+      document.getElementById('sparkHeroSub').textContent = sq.sub;
+      document.getElementById('sparkWinsCount').textContent = state.sparkWinsToday || 0;
+      document.getElementById('savedAdviceCount').textContent = (state.savedAdvice || []).length;
+
+      // Stop Wasting Time -> Do This Instead cards
+      document.getElementById('swapGrid').innerHTML = TIME_SWAPS.map(sw => {
+        const p = PILLARS[sw.pillar] || PILLARS.academics;
+        return `
+          <div class="card-subtle rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xl">${sw.icon}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded-full border ${p.cls} font-medium">${p.label}</span>
+              </div>
+              <div class="text-xs font-semibold line-through text-[var(--muted-foreground)]">${escapeHtml(sw.trap)}</div>
+              <div class="text-xs sm:text-sm font-bold leading-snug">→ ${escapeHtml(sw.action)}</div>
+            </div>
+            <button type="button" data-swap-quest="${sw.id}" class="btn-secondary w-full py-1.5 rounded-lg text-xs font-semibold transition">+ Do This Quest</button>
+          </div>`;
+      }).join('');
+
+      // Advice Wall
+      const filtered = ADVICE_DB.filter(a => {
+        if (showOnlySavedAdvice && !(state.savedAdvice || []).includes(a.id)) return false;
+        if (adviceFilter !== 'all' && a.cat !== adviceFilter) return false;
+        return true;
+      });
+      const grid = document.getElementById('adviceGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full card-subtle rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No saved advice yet. Star your favorite reminders above!</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(a => {
+        const saved = (state.savedAdvice || []).includes(a.id);
+        const p = PILLARS[a.pillar] || PILLARS.academics;
+        return `
+          <div class="card-subtle rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning);">${escapeHtml(a.cat)}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full border ${p.cls} font-medium">${p.icon} ${p.label}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold">${escapeHtml(a.title)}</h3>
+              <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed opacity-90">${escapeHtml(a.body)}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--card-border)]">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-advice-save="${a.id}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold">${saved ? '★ Saved' : '☆ Save'}</button>
+                <button type="button" data-advice-copy="${a.id}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold">Copy</button>
+              </div>
+              <button type="button" data-advice-quest="${a.id}" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">+ Turn into Quest</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     function renderAll() {
       renderHeader();
       if (currentTab === 'command') renderCommand();
       else if (currentTab === 'campaign') renderCampaign();
       else if (currentTab === 'quests') renderQuests();
       else if (currentTab === 'tips') renderTips();
+      else if (currentTab === 'spark') renderSpark();
       else if (currentTab === 'college') renderCollege();
       else if (currentTab === 'rewards') renderRewards();
       else if (currentTab === 'profile') renderProfile();
@@ -1840,6 +2014,87 @@
       state.oracleIndex = (state.oracleIndex + 1) % TIPS_DB.length;
       saveState();
       renderCommand();
+    });
+
+    // Spark & Free Advice controls
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', '--primary')).catch(() => showToast('Copy ready!', '--primary'));
+      } else {
+        showToast('Select text to copy', '--primary');
+      }
+    }
+
+    document.getElementById('sparkNextBtn').addEventListener('click', () => {
+      state.sparkIndex = (state.sparkIndex + 1) % SPARK_QUOTES.length;
+      saveState();
+      renderSpark();
+    });
+    document.getElementById('sparkCopyHeroBtn').addEventListener('click', () => {
+      const sq = SPARK_QUOTES[state.sparkIndex % SPARK_QUOTES.length];
+      copyTextSafe(`${sq.quote} — ${sq.sub}`);
+    });
+    document.getElementById('sparkPledgeBtn').addEventListener('click', () => {
+      const trap = document.getElementById('pledgeDistraction').value;
+      if (state.sparkWinsDate !== todayStr()) {
+        state.sparkWinsDate = todayStr();
+        state.sparkWinsToday = 0;
+      }
+      state.sparkWinsToday += 1;
+      grantRewards({
+        xp: 20,
+        gold: 10,
+        pillar: 'academics',
+        statGain: 3,
+        bossDmg: 25,
+        reason: `Chose work over "${trap}"`
+      });
+    });
+
+    document.getElementById('swapGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-swap-quest]');
+      if (!btn) return;
+      const sw = TIME_SWAPS.find(x => x.id === btn.dataset.swapQuest);
+      if (sw) createQuest({ title: sw.quest, pillar: sw.pillar, diff: 'common', type: 'Daily', note: `Swapped out: ${sw.trap}` });
+    });
+
+    document.querySelectorAll('.advice-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adviceFilter = btn.dataset.adviceFilter;
+        document.querySelectorAll('.advice-filter-btn').forEach(b => {
+          b.classList.toggle('active-tab', b === btn);
+          b.classList.toggle('inactive-tab', b !== btn);
+        });
+        renderSpark();
+      });
+    });
+    document.getElementById('toggleSavedAdviceBtn').addEventListener('click', () => {
+      showOnlySavedAdvice = !showOnlySavedAdvice;
+      document.getElementById('toggleSavedAdviceBtn').classList.toggle('active-tab', showOnlySavedAdvice);
+      renderSpark();
+    });
+    document.getElementById('adviceGrid').addEventListener('click', e => {
+      const saveBtn = e.target.closest('[data-advice-save]');
+      if (saveBtn) {
+        const id = saveBtn.dataset.adviceSave;
+        state.savedAdvice = Array.isArray(state.savedAdvice) ? state.savedAdvice : [];
+        if (state.savedAdvice.includes(id)) state.savedAdvice = state.savedAdvice.filter(x => x !== id);
+        else state.savedAdvice.push(id);
+        saveState();
+        renderSpark();
+        return;
+      }
+      const copyBtn = e.target.closest('[data-advice-copy]');
+      if (copyBtn) {
+        const a = ADVICE_DB.find(x => x.id === copyBtn.dataset.adviceCopy);
+        if (a) copyTextSafe(`${a.title}: ${a.body}`);
+        return;
+      }
+      const questBtn = e.target.closest('[data-advice-quest]');
+      if (questBtn) {
+        const a = ADVICE_DB.find(x => x.id === questBtn.dataset.adviceQuest);
+        if (a) createQuest({ title: a.action, pillar: a.pillar, diff: 'common', type: 'Habit', note: `From Spark: ${a.title}` });
+      }
     });
 
     // Quest Modal
