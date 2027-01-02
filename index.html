@@ -226,6 +226,7 @@
         <button data-tab="focus" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">⏱️ Focus Arena</button>
         <button data-tab="rewards" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🎁 Rewards</button>
         <button data-tab="profile" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">🛡️ Profile</button>
+        <button data-tab="creator" class="tab-btn inactive-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">❤️ Creator</button>
       </nav>
     </div>
   </header>
@@ -898,6 +899,50 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== TAB 8: ABOUT THE CREATOR ==================== -->
+    <section id="tab-creator" class="tab-panel hidden space-y-4 pop-in">
+      <div class="max-w-3xl mx-auto card-surface rounded-2xl p-6 sm:p-8 text-center space-y-5" style="border-color: color-mix(in srgb, var(--chart-3) 40%, var(--border));">
+        <div class="w-20 h-20 mx-auto rounded-3xl flex items-center justify-center text-4xl border" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); border-color: color-mix(in srgb, var(--chart-3) 35%, transparent);">
+          ❤️
+        </div>
+        <div class="space-y-2">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background: color-mix(in srgb, var(--chart-3) 16%, transparent); color: var(--chart-3);">About the Creator</span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Made by Vishwa, for family health</h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">
+            LifeQuest OS was created with one simple goal: turning healthy habits, daily movement, focused learning, and smart life choices into an engaging game that brings out the best in every family member.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
+          <div class="card-subtle rounded-xl p-4 space-y-1">
+            <div class="text-xl">🏋️</div>
+            <div class="text-sm font-bold">Family Health First</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Daily movement, water, sleep, and posture habits built gently for every age.</p>
+          </div>
+          <div class="card-subtle rounded-xl p-4 space-y-1">
+            <div class="text-xl">🌱</div>
+            <div class="text-sm font-bold">Safe for Everyone</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Teen-safe learning mode below 18, unlocking full career tools only at 18+.</p>
+          </div>
+          <div class="card-subtle rounded-xl p-4 space-y-1">
+            <div class="text-xl">🔒</div>
+            <div class="text-sm font-bold">Built with Care</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Your progress stays private on your device or your own Google cloud save.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button type="button" class="go-tab-btn btn-primary px-4 py-2 rounded-lg text-xs font-semibold" data-target="command">⚔️ Back to Command</button>
+          <button type="button" class="go-tab-btn btn-secondary px-4 py-2 rounded-lg text-xs font-semibold" data-target="plan">🧭 Open My Plan</button>
+          <button type="button" class="go-tab-btn btn-secondary px-4 py-2 rounded-lg text-xs font-semibold" data-target="spark">🔥 Daily Spark</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-2 pb-4 text-center text-xs text-[var(--muted-foreground)]">
+      Made by <strong class="text-[var(--foreground)]">Vishwa</strong>, for family health ❤️
+    </footer>
 
   </main>
 
